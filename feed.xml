@@ -1,107 +1,95 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>2026 NFL Week 12 Live Schedule &amp; Scores</title>
+    <title>2026 NFL Week 13 Live Schedule &amp; Scores</title>
     <link>https://www.nfl.com/schedules/</link>
     <description>Automatic NFL schedule, live scores and final results for EVMux.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 01 Dec 2026 16:43:01 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 02 Dec 2026 14:10:31 +0000</lastBuildDate>
     <ttl>5</ttl>
     <item>
-      <title>FINAL | Green Bay Packers 13 - Los Angeles Rams 26</title>
-      <description>Final: Green Bay Packers 13, Los Angeles Rams 26.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873079/packers-rams</link>
-      <guid isPermaLink="false">espn-nfl-401873079</guid>
+      <title>THU DEC 3 | Kansas City Chiefs at Los Angeles Rams | 8:15 PM ET | Prime Video</title>
+      <description>Kansas City Chiefs at Los Angeles Rams. Kickoff 8:15 PM ET. TV: Prime Video.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873096/chiefs-rams</link>
+      <guid isPermaLink="false">espn-nfl-401873096</guid>
     </item>
     <item>
-      <title>FINAL | Chicago Bears 39 - Detroit Lions 35</title>
-      <description>Final: Chicago Bears 39, Detroit Lions 35.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873081/bears-lions</link>
-      <guid isPermaLink="false">espn-nfl-401873081</guid>
+      <title>SUN DEC 6 | Detroit Lions at Atlanta Falcons | 1:00 PM ET | CBS</title>
+      <description>Detroit Lions at Atlanta Falcons. Kickoff 1:00 PM ET. TV: CBS.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873098/lions-falcons</link>
+      <guid isPermaLink="false">espn-nfl-401873098</guid>
     </item>
     <item>
-      <title>FINAL | Philadelphia Eagles 39 - Dallas Cowboys 38</title>
-      <description>Final: Philadelphia Eagles 39, Dallas Cowboys 38.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873080/eagles-cowboys</link>
-      <guid isPermaLink="false">espn-nfl-401873080</guid>
+      <title>SUN DEC 6 | Jacksonville Jaguars at Chicago Bears | 1:00 PM ET | Fox</title>
+      <description>Jacksonville Jaguars at Chicago Bears. Kickoff 1:00 PM ET. TV: Fox.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873100/jaguars-bears</link>
+      <guid isPermaLink="false">espn-nfl-401873100</guid>
     </item>
     <item>
-      <title>FINAL | Kansas City Chiefs 10 - Buffalo Bills 13</title>
-      <description>Final: Kansas City Chiefs 10, Buffalo Bills 13.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873082/chiefs-bills</link>
-      <guid isPermaLink="false">espn-nfl-401873082</guid>
+      <title>SUN DEC 6 | Cincinnati Bengals at Cleveland Browns | 1:00 PM ET | CBS</title>
+      <description>Cincinnati Bengals at Cleveland Browns. Kickoff 1:00 PM ET. TV: CBS.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873097/bengals-browns</link>
+      <guid isPermaLink="false">espn-nfl-401873097</guid>
     </item>
     <item>
-      <title>FINAL | Denver Broncos 5 - Pittsburgh Steelers 27</title>
-      <description>Final: Denver Broncos 5, Pittsburgh Steelers 27.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873083/broncos-steelers</link>
-      <guid isPermaLink="false">espn-nfl-401873083</guid>
+      <title>SUN DEC 6 | Washington Commanders at Tennessee Titans | 1:00 PM ET | CBS</title>
+      <description>Washington Commanders at Tennessee Titans. Kickoff 1:00 PM ET. TV: CBS.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873102/commanders-titans</link>
+      <guid isPermaLink="false">espn-nfl-401873102</guid>
     </item>
     <item>
-      <title>FINAL | New Orleans Saints 9 - Cincinnati Bengals 19</title>
-      <description>Final: New Orleans Saints 9, Cincinnati Bengals 19.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873087/saints-bengals</link>
-      <guid isPermaLink="false">espn-nfl-401873087</guid>
+      <title>SUN DEC 6 | Green Bay Packers at New Orleans Saints | 1:00 PM ET | Fox</title>
+      <description>Green Bay Packers at New Orleans Saints. Kickoff 1:00 PM ET. TV: Fox.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873099/packers-saints</link>
+      <guid isPermaLink="false">espn-nfl-401873099</guid>
     </item>
     <item>
-      <title>FINAL | New York Giants 34 - Indianapolis Colts 30</title>
-      <description>Final: New York Giants 34, Indianapolis Colts 30.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873088/giants-colts</link>
-      <guid isPermaLink="false">espn-nfl-401873088</guid>
+      <title>SUN DEC 6 | San Francisco 49ers at New York Giants | 1:00 PM ET | Fox</title>
+      <description>San Francisco 49ers at New York Giants. Kickoff 1:00 PM ET. TV: Fox.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873095/49ers-giants</link>
+      <guid isPermaLink="false">espn-nfl-401873095</guid>
     </item>
     <item>
-      <title>FINAL | New York Jets 23 - Miami Dolphins 12</title>
-      <description>Final: New York Jets 23, Miami Dolphins 12.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873089/jets-dolphins</link>
-      <guid isPermaLink="false">espn-nfl-401873089</guid>
+      <title>SUN DEC 6 | Los Angeles Chargers at Tampa Bay Buccaneers | 1:00 PM ET | CBS</title>
+      <description>Los Angeles Chargers at Tampa Bay Buccaneers. Kickoff 1:00 PM ET. TV: CBS.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873101/chargers-buccaneers</link>
+      <guid isPermaLink="false">espn-nfl-401873101</guid>
     </item>
     <item>
-      <title>FINAL | Atlanta Falcons 14 - Minnesota Vikings 28</title>
-      <description>Final: Atlanta Falcons 14, Minnesota Vikings 28.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873084/falcons-vikings</link>
-      <guid isPermaLink="false">espn-nfl-401873084</guid>
+      <title>SUN DEC 6 | Miami Dolphins at Denver Broncos | 4:05 PM ET | Fox</title>
+      <description>Miami Dolphins at Denver Broncos. Kickoff 4:05 PM ET. TV: Fox.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873103/dolphins-broncos</link>
+      <guid isPermaLink="false">espn-nfl-401873103</guid>
     </item>
     <item>
-      <title>FINAL | Tennessee Titans 20 - Jacksonville Jaguars 37</title>
-      <description>Final: Tennessee Titans 20, Jacksonville Jaguars 37.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873090/titans-jaguars</link>
-      <guid isPermaLink="false">espn-nfl-401873090</guid>
+      <title>SUN DEC 6 | Philadelphia Eagles at Arizona Cardinals | 4:05 PM ET | Fox</title>
+      <description>Philadelphia Eagles at Arizona Cardinals. Kickoff 4:05 PM ET. TV: Fox.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873104/eagles-cardinals</link>
+      <guid isPermaLink="false">espn-nfl-401873104</guid>
     </item>
     <item>
-      <title>FINAL/OT | Baltimore Ravens 23 - Houston Texans 26</title>
-      <description>Final: Baltimore Ravens 23, Houston Texans 26.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873085/ravens-texans</link>
-      <guid isPermaLink="false">espn-nfl-401873085</guid>
+      <title>SUN DEC 6 | Carolina Panthers at Minnesota Vikings | 4:25 PM ET | CBS</title>
+      <description>Carolina Panthers at Minnesota Vikings. Kickoff 4:25 PM ET. TV: CBS.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873106/panthers-vikings</link>
+      <guid isPermaLink="false">espn-nfl-401873106</guid>
     </item>
     <item>
-      <title>FINAL | New England Patriots 35 - Los Angeles Chargers 10</title>
-      <description>Final: New England Patriots 35, Los Angeles Chargers 10.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873093/patriots-chargers</link>
-      <guid isPermaLink="false">espn-nfl-401873093</guid>
+      <title>SUN DEC 6 | Buffalo Bills at New England Patriots | 4:25 PM ET | CBS</title>
+      <description>Buffalo Bills at New England Patriots. Kickoff 4:25 PM ET. TV: CBS.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873105/bills-patriots</link>
+      <guid isPermaLink="false">espn-nfl-401873105</guid>
     </item>
     <item>
-      <title>FINAL | Washington Commanders 27 - Arizona Cardinals 17</title>
-      <description>Final: Washington Commanders 27, Arizona Cardinals 17.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873092/commanders-cardinals</link>
-      <guid isPermaLink="false">espn-nfl-401873092</guid>
+      <title>SUN DEC 6 | Houston Texans at Pittsburgh Steelers | 8:20 PM ET | NBC</title>
+      <description>Houston Texans at Pittsburgh Steelers. Kickoff 8:20 PM ET. TV: NBC.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873107/texans-steelers</link>
+      <guid isPermaLink="false">espn-nfl-401873107</guid>
     </item>
     <item>
-      <title>FINAL | Seattle Seahawks 17 - San Francisco 49ers 20</title>
-      <description>Final: Seattle Seahawks 17, San Francisco 49ers 20.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873091/seahawks-49ers</link>
-      <guid isPermaLink="false">espn-nfl-401873091</guid>
-    </item>
-    <item>
-      <title>FINAL | Las Vegas Raiders 16 - Cleveland Browns 13</title>
-      <description>Final: Las Vegas Raiders 16, Cleveland Browns 13.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873086/raiders-browns</link>
-      <guid isPermaLink="false">espn-nfl-401873086</guid>
-    </item>
-    <item>
-      <title>FINAL | Carolina Panthers 38 - Tampa Bay Buccaneers 20</title>
-      <description>Final: Carolina Panthers 38, Tampa Bay Buccaneers 20.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873094/panthers-buccaneers</link>
-      <guid isPermaLink="false">espn-nfl-401873094</guid>
+      <title>MON DEC 7 | Dallas Cowboys at Seattle Seahawks | 8:15 PM ET | ESPN / ABC</title>
+      <description>Dallas Cowboys at Seattle Seahawks. Kickoff 8:15 PM ET. TV: ESPN / ABC.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873108/cowboys-seahawks</link>
+      <guid isPermaLink="false">espn-nfl-401873108</guid>
     </item>
   </channel>
 </rss>
