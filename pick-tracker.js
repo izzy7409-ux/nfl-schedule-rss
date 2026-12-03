@@ -1,19 +1,18 @@
 const fs = require('fs');
 const path = require('path');
+const { scheduleCache } = require('./pick-tracker-schedule');
 
 const TRACKER_HTML = fs.readFileSync(path.join(__dirname, 'pick-tracker.html'), 'utf8');
 const CONTROL_HTML = fs.readFileSync(path.join(__dirname, 'pick-tracker-control.html'), 'utf8');
-const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
 const SEASON = 2026;
 const WEEK1_START = Date.UTC(2026, 8, 9);
 const CONTROL_SECRET = process.env.PICK_TRACKER_CONTROL_SECRET || process.env.PICKEM_CONTROL_SECRET || process.env.CONFIDENCE_CONTROL_SECRET || '';
 const DATA_DIR = process.env.PICK_TRACKER_DATA_DIR || '/data';
 const DATA_FILE = path.join(DATA_DIR, 'prp-season-picks.json');
 const REFRESH_MS = 2 * 60 * 1000;
-const CACHE_MS = 60 * 1000;
+const getSchedule = scheduleCache({season:SEASON, dataDir:DATA_DIR});
 
 const clients = new Set();
-const weekCache = new Map();
 let refreshTimer = null;
 let loaded = false;
 let lastError = '';
@@ -40,12 +39,6 @@ function readBody(req) {
     req.on('error', reject);
   });
 }
-async function fetchJson(url) {
-  const r = await fetch(url, { headers: { 'User-Agent':'Mozilla/5.0 (Purple Reign Pick Tracker/1.0)', 'Accept':'application/json' } });
-  const text = await r.text();
-  if (!r.ok) throw new Error(`HTTP ${r.status}: ${text.slice(0,160)}`);
-  return JSON.parse(text);
-}
 function etDayNumber(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(date);
   const g = t => Number(parts.find(p => p.type === t)?.value);
@@ -57,17 +50,6 @@ function currentRegularWeek() {
 }
 function pickKey(seasonType, week) { return `${Number(seasonType) || 2}-${Number(week) || 1}`; }
 function teamLogo(abbr) { return `https://a.espncdn.com/i/teamlogos/nfl/500/${String(abbr || '').toLowerCase()}.png`; }
-function normalizeTeam(c = {}) {
-  const t = c.team || {};
-  const abbr = String(t.abbreviation || '').toUpperCase();
-  return {
-    id: String(t.id || c.id || ''), abbr,
-    name: t.shortDisplayName || t.name || abbr,
-    fullName: t.displayName || t.shortDisplayName || abbr,
-    logo: t.logos?.[0]?.href || t.logo || teamLogo(abbr),
-    score: Number(c.score ?? 0),
-  };
-}
 function kickoffParts(iso) {
   const d = new Date(iso);
   const tz = { timeZone:'America/New_York' };
@@ -77,35 +59,16 @@ function kickoffParts(iso) {
     time: new Intl.DateTimeFormat('en-US',{...tz,hour:'numeric',minute:'2-digit',hour12:true}).format(d),
   };
 }
-function normalizeGame(event = {}) {
-  const comp = event.competitions?.[0] || {};
-  const away = normalizeTeam((comp.competitors || []).find(c => c.homeAway === 'away') || {});
-  const home = normalizeTeam((comp.competitors || []).find(c => c.homeAway === 'home') || {});
-  const status = comp.status || event.status || {};
-  const state = status.type?.state || 'pre';
-  const isFinal = state === 'post';
-  let winner = '';
-  let tie = false;
-  if (isFinal) {
-    if (away.score > home.score) winner = away.abbr;
-    else if (home.score > away.score) winner = home.abbr;
-    else tie = true;
-  }
+function normalizeGame(g) {
+  const isFinal = g.awayScore !== null && g.homeScore !== null;
+  const tie = isFinal && g.awayScore === g.homeScore;
+  const winner = !isFinal || tie ? '' : g.awayScore > g.homeScore ? g.away : g.home;
+  const team = (abbr, score) => ({abbr, name:abbr, fullName:abbr, logo:teamLogo(abbr), score});
   return {
-    id: String(event.id || comp.id || ''), date: event.date || comp.date || '', kickoff: kickoffParts(event.date || comp.date),
-    state, statusText: status.type?.shortDetail || status.type?.description || '', isFinal, winner, tie,
-    away, home,
+    id:g.id, date:g.date, kickoff:g.kickoffTbd ? {...kickoffParts(g.date), time:'TBD'} : kickoffParts(g.date),
+    state:isFinal ? 'post' : 'pre', statusText:isFinal ? 'Final' : '',
+    isFinal, winner, tie, away:team(g.away,g.awayScore), home:team(g.home,g.homeScore),
   };
-}
-async function fetchWeek(seasonType = 2, week = 1, force = false) {
-  seasonType = Number(seasonType) || 2; week = Number(week) || 1;
-  const key = pickKey(seasonType, week);
-  const cached = weekCache.get(key);
-  if (!force && cached && Date.now() - cached.at < CACHE_MS) return cached.games;
-  const data = await fetchJson(`${ESPN}?limit=100&dates=${SEASON}&seasontype=${seasonType}&week=${week}`);
-  const games = (Array.isArray(data.events) ? data.events : []).map(normalizeGame).filter(g => g.id && g.away.abbr && g.home.abbr).sort((a,b) => new Date(a.date)-new Date(b.date));
-  weekCache.set(key, { games, at:Date.now() });
-  return games;
 }
 function ensureLoaded() {
   if (loaded) return;
@@ -166,11 +129,8 @@ async function buildState(manageWeek = currentRegularWeek(), force = false) {
   const records = Object.values(store.picks || {}).filter(r => Number(r.seasonType || 2) === 2).sort((a,b)=>Number(a.week)-Number(b.week));
   const currentWeek = currentRegularWeek();
   const wantedWeeks = [...new Set([...records.map(r=>Number(r.week)), currentWeek, Number(manageWeek)||currentWeek].filter(w=>w>=1&&w<=18))].sort((a,b)=>a-b);
-  const weekGames = {};
-  for (const w of wantedWeeks) {
-    try { weekGames[w] = await fetchWeek(2, w, force && w === currentWeek); }
-    catch (e) { weekGames[w] = []; lastError = e.message || 'Unable to load NFL schedule'; }
-  }
+  const schedule = await getSchedule(force);
+  const weekGames = Object.fromEntries(wantedWeeks.map(w => [w,(schedule.games[w] || []).map(normalizeGame)]));
   const season = { sutton:emptyStats(), alex:emptyStats() };
   const history = [];
   for (const w of wantedWeeks) {
@@ -195,7 +155,7 @@ async function buildState(manageWeek = currentRegularWeek(), force = false) {
     season:SEASON, seasonType:2, currentWeek, currentWeekLabel:`Week ${currentWeek}`,
     seasonStats:season, currentWeekStats:current, history,
     manageWeek:Number(manageWeek)||currentWeek, manageWeekLabel:`Week ${Number(manageWeek)||currentWeek}`, managementGames,
-    storage:{ persistentPath:DATA_FILE, persistent:true }, lastError, updatedAt,
+    storage:{ persistentPath:DATA_FILE, persistent:true }, lastError:lastError || schedule.error, updatedAt,
   };
 }
 function broadcast(state = null) {
@@ -213,7 +173,8 @@ async function controlAction(body = {}) {
     const host = String(body.host || '').toLowerCase();
     const team = String(body.team || '').toUpperCase();
     if (!eventId || !['sutton','alex'].includes(host)) throw new Error('Invalid pick request');
-    const games = await fetchWeek(2, week);
+    const { games:slates } = await getSchedule();
+    const games = (slates[week] || []).map(normalizeGame);
     const game = games.find(g => g.id === eventId);
     if (!game) throw new Error('Game not found in that week');
     if (team && ![game.away.abbr, game.home.abbr].includes(team)) throw new Error('Pick must be one of the two teams');
@@ -231,7 +192,6 @@ async function controlAction(body = {}) {
     const s = await buildState(week, true); broadcast(s); return s;
   }
   if (action === 'refresh') {
-    weekCache.clear();
     const s = await buildState(Number(body.week)||currentRegularWeek(), true); broadcast(s); return s;
   }
   if (action === 'import') {
@@ -246,7 +206,6 @@ async function controlAction(body = {}) {
 function startTimer() {
   if (refreshTimer) return;
   refreshTimer = setInterval(() => {
-    weekCache.clear();
     buildState(currentRegularWeek(), true).then(s=>broadcast(s)).catch(()=>{});
   }, REFRESH_MS);
   refreshTimer.unref?.();
