@@ -36,6 +36,7 @@ test('Railway migration preserves encrypted settings and state across restarts a
     assert.equal(health.storage, 'railway');
     assert.equal((await fetch(app.address + '/api/automation-config')).status, 403);
     assert.equal((await fetch(app.address + '/lib/qss-state.js')).status, 404);
+    assert.match(await (await fetch(app.address + '/supporter-spotlight.js')).text(), /createSupporterSpotlight/);
     const config = await (await fetch(app.address + '/api/automation-config?key=test-control')).json();
     assert.equal(config.streamlabsConfigured, true); assert.equal(config.youtubeConfigured, true);
     assert.ok(!JSON.stringify(config).includes('test-socket-token'));
@@ -43,6 +44,12 @@ test('Railway migration preserves encrypted settings and state across restarts a
     assert.equal(legacyConfig.serverManaged, true); assert.equal(legacyConfig.streamlabsToken, '');
     const before = await (await fetch(app.address + '/api/state')).json();
     assert.equal(before.state.subsCurrent, 4321);
+    assert.equal(before.state.supportersMode, 'full');
+    const display=(mode)=>fetch(app.address+'/api/control?key=test-control', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'saveGeneral',topicLabel:before.state.topicLabel,topic:before.state.topic,subsCurrent:before.state.subsCurrent,subsTarget:before.state.subsTarget,...(mode?{supportersMode:mode}:{})})}).then(r=>r.json());
+    assert.equal((await display('compact')).state.supportersMode, 'compact');
+    assert.equal((await display()).state.supportersMode, 'compact');
+    assert.equal((await display('malformed')).state.supportersMode, 'full');
+    assert.equal((await display('compact')).state.supportersMode, 'compact');
     controller = new AbortController();
     const stream = await fetch(app.address + '/api/events', { signal: controller.signal });
     const reader = stream.body.getReader(), decoder = new TextDecoder();
@@ -57,7 +64,7 @@ test('Railway migration preserves encrypted settings and state across restarts a
     await app.stop();
     app = await start(directory, 9999);
     const after = await (await fetch(app.address + '/api/state')).json();
-    assert.equal(after.state.subsCurrent, 4321); assert.equal(after.state.supporters[0].name, 'Test Gifter');
+    assert.equal(after.state.subsCurrent, 4321); assert.equal(after.state.supporters[0].name, 'Test Gifter'); assert.equal(after.state.supportersMode, 'compact');
     assert.equal(await fs.readFile(path.join(directory, 'qss-overlay/config.enc.json'), 'utf8'), settings);
   } finally { controller?.abort(); await app?.stop(); await fs.rm(directory, { recursive: true, force: true }); }
 });

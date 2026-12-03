@@ -222,7 +222,8 @@ summary { width:fit-content; cursor:pointer; color:var(--lavender); font-size:14
       <div class="field"><label for="prpAccent">PRP accent</label><input id="prpAccent" type="color" value="#9271d6"></div>
       <button id="saveDisplay" class="btn">Save PRP Display</button>
       <p class="note">Super Chats flip the goal card for 10 seconds in the matching tier color. Memberships and gifts show a purple Reign Gang welcome, then return to the goal.</p>
-      <div class="preview-links"><a href="/prp-overlay?previewSuperChat=1" target="_blank" rel="noopener">Preview Super Chat</a><a href="/prp-overlay?previewMembership=1" target="_blank" rel="noopener">Preview Membership</a><a href="/prp-overlay?previewGift=1" target="_blank" rel="noopener">Preview Gift Bundle</a></div>
+      <label for="supportersMode">Recent Supporters layout</label><select id="supportersMode"><option value="full">Full panel</option><option value="compact">Compact ticker + 10-second spotlight</option></select>
+      <div class="preview-links"><a href="/prp-overlay?previewSupporter=1" target="_blank" rel="noopener">Preview compact spotlight</a><a href="/prp-overlay?previewSuperChat=1" target="_blank" rel="noopener">Preview Super Chat</a><a href="/prp-overlay?previewMembership=1" target="_blank" rel="noopener">Preview Membership</a><a href="/prp-overlay?previewGift=1" target="_blank" rel="noopener">Preview Gift Bundle</a></div>
     </div>
     <div>
       <div id="prpSupporters" aria-live="polite"></div>
@@ -501,6 +502,7 @@ $('sourceUrl').value='https://ravens-live-tracker-production.up.railway.app/lowe
 function renderDisplay(){
  const s=displayState;if(!s)return;
  $('subscriberCount').textContent=Number(s.subsCurrent||0).toLocaleString()+' / '+Number(s.subsTarget||10000).toLocaleString();setField('subsTarget',s.subsTarget);setField('manualCount',s.subsCurrent);setField('prpAccent',s.accent);
+ setField('supportersMode',s.supportersMode||'full');
  for(const id of ['showSupporters','showGoal','showTicker'])if(!dirty.has(id))$(id).checked=s[id]!==false;
  const z=s.automationStatus||{},stamp=z.lastExactSubscriberAt||z.lastSubscriberSyncAt;
  $('syncStatus').textContent=(z.lastExactSubscriberAt?'Studio exact sync':z.lastSubscriberSyncAt?'YouTube API sync':'Subscriber count ready')+(stamp?' · '+new Date(stamp).toLocaleTimeString():'')+' · Streamlabs '+(z.socketStatus||'waiting');
@@ -511,7 +513,7 @@ function renderDisplay(){
 async function displayAct(action,extra={},clear=[]){try{const d=await api('/api/prp-control',{action,...extra});clear.forEach(id=>dirty.delete(id));displayState=d.state;renderDisplay();setStatus('Updated live');return true}catch(e){setStatus(e.message);return false}}
 async function loadDisplay(){try{const d=await(await fetch('/api/prp-state',{cache:'no-store'})).json();if(d.ok){displayState=d.state;renderDisplay()}}catch{}}
 $('saveGoal').onclick=()=>displayAct('saveGoal',{subsTarget:Number($('subsTarget').value)},['subsTarget']);$('saveCount').onclick=()=>displayAct('setExactSubscribers',{subsCurrent:Number($('manualCount').value)},['manualCount']);$('minusSub').onclick=()=>displayAct('subscriberDelta',{delta:-1});$('plusSub').onclick=()=>displayAct('subscriberDelta',{delta:1});
-$('saveDisplay').onclick=()=>displayAct('saveDisplay',{accent:$('prpAccent').value,showSupporters:$('showSupporters').checked,showGoal:$('showGoal').checked,showTicker:$('showTicker').checked},['prpAccent','showSupporters','showGoal','showTicker']);
+$('saveDisplay').onclick=()=>displayAct('saveDisplay',{accent:$('prpAccent').value,showSupporters:$('showSupporters').checked,supportersMode:$('supportersMode').value,showGoal:$('showGoal').checked,showTicker:$('showTicker').checked},['prpAccent','showSupporters','supportersMode','showGoal','showTicker']);
 $('addSupporter').onclick=async()=>{if(await displayAct('addSupporter',{name:$('supporterName').value.trim(),type:$('supporterType').value,value:$('supporterValue').value.trim()})){$('supporterName').value='';$('supporterValue').value='';dirty.delete('supporterName');dirty.delete('supporterValue')}};
 if(window.ResizeObserver)new ResizeObserver(entries=>{for(const entry of entries)entry.target.style.setProperty('--preview-scale',entry.contentRect.width/1920)}).observe(document.querySelector('.preview'));
 if(window.EventSource){const es=new EventSource('/api/lower-third-stream');es.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.ok){if(!state)setStatus('Live');applyState(d.state)}}catch{}};es.onerror=load;const live=new EventSource('/api/prp-events');live.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.ok){displayState=d.state;renderDisplay()}}catch{}};live.onerror=loadDisplay}else setInterval(()=>{load();loadDisplay()},1500);

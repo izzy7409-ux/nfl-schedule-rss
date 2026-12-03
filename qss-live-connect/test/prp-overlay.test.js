@@ -54,18 +54,20 @@ test('PRP preserves its rundown while sharing live supporters, exact counts, and
     assert.equal(initial.topic, legacy.displayTitle);
     assert.deepEqual(initial.tickerItems, [legacy.ticker]);
     assert.equal(initial.subsCurrent, 8770); assert.equal(initial.supporters[0].name, 'Channel Fan');
-    assert.equal(initial.showSupporters, true); assert.equal(initial.accent, '#9271d6');
+    assert.equal(initial.showSupporters, true); assert.equal(initial.supportersMode, 'full'); assert.equal(initial.accent, '#9271d6');
     assert.equal((await read('/api/state')).topic, 'QSS separate topic');
     const html = await (await fetch(app.address + '/prp-overlay')).text();
     assert.match(html, /Purple Reign Podcast Lower Third/); assert.match(html, /src="\/prp-logo.svg"/);
     assert.ok(!html.includes('Quiet Storm Sports')); assert.ok(!html.includes('prp-test'));
     assert.equal((await fetch(app.address + '/prp-logo.svg')).status, 200);
+    assert.match(html, /src="\/supporter-spotlight.js"/);
+    assert.equal((await fetch(app.address + '/supporter-spotlight.js')).status, 200);
     assert.equal((await post('/api/prp-control', { action: 'saveGoal', subsTarget: 12000 }, {})).status, 403);
     assert.equal((await post('/api/prp-control', { action: 'saveGoal', subsTarget: 12000 }, { 'x-control-key': 'prp-test', origin: 'https://other.example' })).status, 403);
     assert.equal((await post('/api/prp-control', { action: 'saveGoal', subsTarget: -2 })).status, 400);
     await post('/api/prp-control', { action: 'saveGoal', subsTarget: 12000 });
-    await post('/api/prp-control', { action: 'saveDisplay', accent: '#9271d6', showSupporters: true, showGoal: false, showTicker: false });
-    const qss = await read('/api/state'); assert.equal(qss.subsTarget, 10000); assert.equal(qss.showGoal, true); assert.equal(qss.accent, '#abcdef');
+    await post('/api/prp-control', { action: 'saveDisplay', accent: '#9271d6', showSupporters: true, supportersMode: 'compact', showGoal: false, showTicker: false });
+    const qss = await read('/api/state'); assert.equal(qss.subsTarget, 10000); assert.equal(qss.showGoal, true); assert.equal(qss.accent, '#abcdef'); assert.equal(qss.supportersMode, 'full'); assert.equal((await read('/api/prp-state')).supportersMode, 'compact');
     await post('/api/prp-control', { action: 'setExactSubscribers', subsCurrent: 8771 });
     assert.equal((await read('/api/state')).subsCurrent, 8771);
     // Subscribe before the event. Both show consumers must receive the same update.
@@ -92,7 +94,7 @@ test('PRP preserves its rundown while sharing live supporters, exact counts, and
     await app.stop(); online = false;
     app = await start(directory, origin);
     const restored = await read('/api/prp-state');
-    assert.equal(restored.topic, 'PRP BREAKING HEADLINE'); assert.equal(restored.subsCurrent, 8771); assert.equal(restored.subsTarget, 12000); assert.equal(restored.showGoal, false); assert.equal(restored.showTicker, false);
+    assert.equal(restored.topic, 'PRP BREAKING HEADLINE'); assert.equal(restored.subsCurrent, 8771); assert.equal(restored.subsTarget, 12000); assert.equal(restored.showGoal, false); assert.equal(restored.showTicker, false); assert.equal(restored.supportersMode, 'compact');
     assert.ok(!JSON.stringify(restored).includes('prp-test'));
   } finally {
     controller?.abort(); await app?.stop(); await new Promise(resolve => upstream.close(resolve)); await fs.rm(directory, { recursive: true, force: true });

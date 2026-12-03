@@ -66,12 +66,30 @@
 .superchat{padding:20px 22px}.super-meta{font-size:clamp(13px,.83vw,17px)}.super-name{font-size:clamp(23px,1.55vw,32px);margin:8px 0}.member-heading{font-size:clamp(25px,1.95vw,40px);margin-bottom:14px}.member-name{font-size:clamp(22px,1.35vw,28px)}.member-detail{font-size:12px}.member-identity .avatar{width:46px;height:46px}
 @media(max-width:1500px){.topic-zone{padding:18px 22px 14px}.topic-label{font-size:14px}.goal{padding:18px}.goal-label{letter-spacing:.19em}.logo-wrap{grid-template-columns:80px minmax(0,1fr);gap:8px}.prp-logo{width:80px;height:80px}.prp-wordmark span{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.ambience-haze,.ambience-mark{animation:none;will-change:auto}.ambience-haze{opacity:.65}.ambience-mark{opacity:.075}}
+
+/* The compact style takes only a thin strip directly above the lower-third. */
+.supporter-strip{position:absolute;z-index:2;left:max(20px,1.6vw);bottom:calc(100vh - var(--prp-camera-edge) + 9px);width:clamp(235px,22vw,350px);height:34px;display:flex;align-items:center;gap:9px;padding:0 10px;border-radius:9px;overflow:hidden;pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+.supporter-strip.off{opacity:0;transform:translateY(5px)}
+.supporter-strip-label{flex:none;letter-spacing:.1em;text-transform:uppercase;font-size:10px;font-weight:800;color:#e5d6ff;border-left:2px solid var(--accent);padding-left:7px}
+.supporter-strip-window{min-width:0;flex:1;overflow:hidden;mask-image:linear-gradient(to right,#000 0%,#000 92%,transparent 100%)}
+.supporter-strip-track{display:flex;width:max-content;animation:prp-support-scroll 24s linear infinite;color:var(--text);font-size:13px;white-space:nowrap}
+.supporter-strip-track.idle{animation:none}
+.supporter-strip-segment{display:inline-flex;align-items:center;min-width:240px;gap:13px;padding-right:22px}
+.supporter-strip-segment b{color:#ddc3ff;font-weight:700;margin-right:4px}
+@keyframes prp-support-scroll{to{transform:translateX(-50%)}}
+.supporters .support-row.current-supporter{background:var(--accentSoft);border-radius:8px;box-shadow:inset 3px 0 var(--accent);padding-inline:8px}
+.supporters .support-row.current-supporter .sname{font-weight:700}
+@media(prefers-reduced-motion:reduce){.supporter-strip,.supporters{transition:none}.supporter-strip-track{animation:none}}
 </style>
 </head>
 <body>
 <div id="stage" class="stage">
-  <section id="supporters" class="supporters glass">
+  <section id="supporters" class="supporters glass off" aria-hidden="true">
     <div class="support-title">Recent Supporters</div><div class="accent-line"></div><div id="supportList"></div>
+  </section>
+  <section id="supporterStrip" class="supporter-strip glass off" aria-hidden="true">
+    <span class="supporter-strip-label">Supporters</span>
+    <div class="supporter-strip-window"><div id="supporterStripTrack" class="supporter-strip-track"></div></div>
   </section>
   <section class="rail glass">
     <div class="ravens-ambience" aria-hidden="true"><div class="ambience-haze"></div><svg class="ambience-mark" viewBox="90 205 1010 490" aria-hidden="true" focusable="false"><image href="/ravens-mark.png" width="1200" height="861"/></svg><div class="ambience-shade"></div></div>
@@ -90,6 +108,7 @@
   </section>
 </div>
 <script src="/superchat.js"></script>
+<script src="/supporter-spotlight.js"></script>
 <script src="/streamlabs-events.js"></script>
 <script>
 const E=id=>document.getElementById(id);
@@ -126,6 +145,37 @@ async function updateTopic(label,topic){
   await topicAnimation.finished;if(generation===topicGeneration){topicAnimation.cancel();topicAnimation=null}
  }catch{}
 }
+// Preview simulates a local event without modifying the real supporter list or alert lane.
+const previewSupporter = new URLSearchParams(location.search).has('previewSupporter');
+const supporterIdentity = createSupporterSpotlight.identity;
+const supportSpotlight = createSupporterSpotlight({onChange:()=>paintSupporters()});
+let supportView = {rows:[],show:false,compact:false}, previewSupporterRow = null, supporterPreviewStarted = false;
+function supporterValue(row){return row.type==='NEW SUB'?'SUB':row.value||row.type||'SUPPORT'}
+function paintSupporters(){
+ const {rows,show,compact}=supportView, active=supportSpotlight.active();
+ const full=show&&(!compact||!!active), strip=show&&compact&&!active;
+ for(const [id,visible] of [['supporters',full],['supporterStrip',strip]]) {
+  E(id).classList.toggle('off',!visible);E(id).setAttribute('aria-hidden',String(!visible));
+ }
+ const key=supporterIdentity(active);
+ const cardRows=active?[active,...rows.filter(x=>supporterIdentity(x)!==key)].slice(0,3):rows.slice(0,3);
+ const html=cardRows.length?cardRows.map(x=>'<div class="support-row'+(key&&supporterIdentity(x)===key?' current-supporter':'')+'"><div class="avatar">'+supporterAvatar(x)+'</div><div><div class="sname">'+esc(x.name)+'</div><div class="stype">'+esc(x.type||'SUPPORT')+'</div></div><div class="svalue">'+esc(supporterValue(x))+'</div></div>').join(''):'<div class="support-row"><div class="avatar">'+personIcon()+'</div><div><div class="sname">Waiting for support</div><div class="stype">PURPLE REIGN PODCAST</div></div><div class="svalue">—</div></div>';
+ if(E('supportList').dataset.rendered!==html){E('supportList').dataset.rendered=html;E('supportList').innerHTML=html}
+ const items=rows.slice(0,3).map(x=>'<span><b>'+esc(x.name)+'</b> '+esc(supporterValue(x))+'</span>').join('');
+ const track=E('supporterStripTrack');track.classList.toggle('idle',!items);
+ if(track.dataset.rendered!==items){track.dataset.rendered=items;track.innerHTML=items?'<span class="supporter-strip-segment">'+items+'</span><span class="supporter-strip-segment" aria-hidden="true">'+items+'</span>':'<span>Waiting for support</span>'}
+}
+function renderSupporters(s){
+ const incoming=s.supporters||[];
+ const rows=previewSupporterRow?[previewSupporterRow,...incoming]:incoming;
+ supportView={rows,show:previewSupporter||s.showSupporters!==false,compact:previewSupporter||s.supportersMode==='compact'};
+ supportSpotlight.update(rows,supportView.show&&supportView.compact&&s.visible!==false);
+ if(previewSupporter&&!supporterPreviewStarted){supporterPreviewStarted=true;setTimeout(()=>{
+  const stamp=Date.now();previewSupporterRow={id:stamp,createdAt:stamp,name:'Reign Gang Preview',type:'SUPER CHAT',value:'$10.00'};
+  renderSupporters(s);
+ },1800)}
+ paintSupporters();
+}
 function render(s){
  E('stage').classList.toggle('off',s.visible===false);E('stage').classList.toggle('breaking',s.mode==='breaking');
  const brand=String(s.logoText||'PURPLE REIGN PODCAST');if(E('logoText').dataset.brand!==brand){E('logoText').dataset.brand=brand;E('logoText').replaceChildren();const name=document.createElement('span'),small=document.createElement('small');name.textContent=brand.replace(/\s+PODCAST$/i,'');small.textContent='PODCAST';E('logoText').append(name,small);}
@@ -134,13 +184,14 @@ function render(s){
  document.documentElement.style.setProperty('--accent',s.accent||'#9271d6');document.documentElement.style.setProperty('--accentSoft',rgba(s.accent||'#9271d6',.32));
  updateTopic(s.topicLabel||"TODAY'S TOPIC",s.topic||'');
  E('subCurrent').textContent=Number(s.subsCurrent||0).toLocaleString();E('subTarget').textContent=Number(s.subsTarget||10000).toLocaleString();E('fill').style.width=(s.percent||0).toFixed(2)+'%';
- E('supporters').classList.toggle('off',!s.showSupporters);E('goalFlip').classList.toggle('off',!s.showGoal);E('ticker').classList.toggle('off',!s.showTicker);
- const rows=(s.supporters||[]).slice(0,3);E('supportList').innerHTML=rows.length?rows.map((x,i)=>'<div class="support-row"><div class="avatar">'+supporterAvatar(x)+'</div><div><div class="sname">'+esc(x.name)+'</div><div class="stype">'+esc(x.type||'SUPPORT')+'</div></div><div class="svalue">'+esc(x.type==='NEW SUB'?'SUB':x.value||'')+'</div></div>').join(''):'<div class="support-row"><div class="avatar">'+personIcon()+'</div><div><div class="sname">Waiting for support</div><div class="stype">PURPLE REIGN PODCAST</div></div><div class="svalue">—</div></div>';
+ E('goalFlip').classList.toggle('off',!s.showGoal);E('ticker').classList.toggle('off',!s.showTicker);
+ renderSupporters(s);
  const items=(s.tickerItems||[]).filter(Boolean);const one=items.map(x=>'<span>'+esc(x)+'</span><span class="sep">|</span>').join('');if(E('tickerTrack').dataset.value!==one){E('tickerTrack').dataset.value=one;E('tickerTrack').innerHTML=one+one;}
 }
-async function load(){try{const r=await fetch('/api/prp-state',{cache:'no-store'});const d=await r.json();if(d.ok)render(d.state)}catch{}}
+let liveRenders=0;
+async function load(){const before=liveRenders;try{const r=await fetch('/api/prp-state',{cache:'no-store'});const d=await r.json();if(d.ok&&before===liveRenders)render(d.state)}catch{}}
 load();
-if(window.EventSource){const updates=new EventSource('/api/prp-events');updates.onmessage=event=>{try{const d=JSON.parse(event.data);if(d.ok)render(d.state)}catch{}};updates.onerror=()=>load();}else setInterval(load,1500);
+if(window.EventSource){const updates=new EventSource('/api/prp-events');updates.onmessage=event=>{try{const d=JSON.parse(event.data);if(d.ok){liveRenders++;render(d.state)}}catch{}};updates.onerror=()=>load();}else setInterval(load,1500);
 setInterval(load,30000);
 </script>
 </body></html>

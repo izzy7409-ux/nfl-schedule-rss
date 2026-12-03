@@ -3,7 +3,7 @@ const state = require('./qss-state');
 const storage = require('./storage');
 const SETTINGS = 'prp-overlay/display.json';
 const RUNDOWN = 'prp-overlay/rundown.json';
-const defaults = { accent: '#9271d6', subsTarget: 10000, showSupporters: true, showGoal: true, showTicker: true };
+const defaults = { accent: '#9271d6', subsTarget: 10000, showSupporters: true, supportersMode: 'full', showGoal: true, showTicker: true };
 const defaultTicker = 'WELCOME TO THE PURPLE REIGN PODCAST, YOUR #1 SOURCE FOR BALTIMORE RAVENS NEWS AND DISCUSSIONS. LIKE THE VIDEO IF YOU ENJOY THE CONTENT! ALL SUPERCHATS/SUBS/MEMBERSHIPS ANNOUNCED LIVE ON THE SHOW!';
 const fallback = { displayTitle: 'PURPLE REIGN PODCAST', displayLabel: 'LIVE DISCUSSION', logoText: 'PURPLE REIGN PODCAST', ticker: defaultTicker, mode: 'discussion', visible: true };
 
@@ -12,6 +12,7 @@ function displaySettings(value = {}) {
     accent: /^#[0-9a-f]{6}$/i.test(value.accent || '') ? value.accent : defaults.accent,
     subsTarget: Math.max(1, Math.trunc(Number(value.subsTarget) || defaults.subsTarget)),
     showSupporters: value.showSupporters !== false,
+    supportersMode: value.supportersMode === 'compact' ? 'compact' : 'full',
     showGoal: value.showGoal !== false,
     showTicker: value.showTicker !== false
   };
@@ -69,7 +70,7 @@ function createPrpOverlay({ fetchImpl = fetch, upstreamOrigin = process.env.PRP_
     const run = writes.catch(() => {}).then(async () => {
       await initialize();
       if (body.action === 'saveDisplay') {
-        settings = displaySettings({ ...settings, ...Object.fromEntries(['accent', 'showSupporters', 'showGoal', 'showTicker'].filter(key => key in body).map(key => [key, body[key]])) });
+        settings = displaySettings({ ...settings, ...Object.fromEntries(['accent', 'showSupporters', 'supportersMode', 'showGoal', 'showTicker'].filter(key => key in body).map(key => [key, body[key]])) });
         await storage.put(SETTINGS, JSON.stringify(settings));
       } else if (body.action === 'saveGoal') {
         const target = Number(body.subsTarget);
