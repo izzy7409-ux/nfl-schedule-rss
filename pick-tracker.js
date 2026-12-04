@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { scheduleCache } = require('./pick-tracker-schedule');
+const { sharedSchedule } = require('./pick-tracker-schedule');
 
 const TRACKER_HTML = fs.readFileSync(path.join(__dirname, 'pick-tracker.html'), 'utf8');
 const CONTROL_HTML = fs.readFileSync(path.join(__dirname, 'pick-tracker-control.html'), 'utf8');
@@ -10,7 +10,7 @@ const CONTROL_SECRET = process.env.PICK_TRACKER_CONTROL_SECRET || process.env.PI
 const DATA_DIR = process.env.PICK_TRACKER_DATA_DIR || '/data';
 const DATA_FILE = path.join(DATA_DIR, 'prp-season-picks.json');
 const REFRESH_MS = 2 * 60 * 1000;
-const getSchedule = scheduleCache({season:SEASON, dataDir:DATA_DIR});
+const getSchedule = sharedSchedule(SEASON, DATA_DIR);
 
 const clients = new Set();
 let refreshTimer = null;

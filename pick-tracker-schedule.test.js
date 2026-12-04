@@ -20,7 +20,9 @@ function fixture(score = '0') {
 
 test('keeps original event IDs and team codes, recognizes zeros, and converts Eastern kickoff', () => {
   const data = parseSchedule(fixture(),2026);
-  assert.deepEqual(data[1][0], {id:'401000000',date:'2026-09-11T00:15:00.000Z',kickoffTbd:false,away:'LAR',home:'WSH',awayScore:0,homeScore:7});
+  const {id,date,kickoffTbd,away,home,awayScore,homeScore} = data[1][0];
+  assert.equal(data[1][0].venue, 'A, "quoted" stadium');
+  assert.deepEqual({id,date,kickoffTbd,away,home,awayScore,homeScore}, {id:'401000000',date:'2026-09-11T00:15:00.000Z',kickoffTbd:false,away:'LAR',home:'WSH',awayScore:0,homeScore:7});
   assert.equal(data[13][0].date, '2026-12-04T01:15:00.000Z');
   assert.equal(data[13][0].awayScore,null);
   assert.equal(data[18][0].kickoffTbd,true);

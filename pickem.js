@@ -1,15 +1,18 @@
 const fs = require('fs');
 const path = require('path');
+const {sharedSchedule} = require('./pick-tracker-schedule');
 
 const PICKEM_HTML = fs.readFileSync(path.join(__dirname, 'pickem.html'), 'utf8');
 const CONTROL_HTML = fs.readFileSync(path.join(__dirname, 'pickem-control.html'), 'utf8');
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
 const ESPN_SUMMARY = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary';
 const SEASON = 2026;
+const getSchedule = sharedSchedule(SEASON, process.env.PICK_TRACKER_DATA_DIR || '/data');
 const WEEK1_START = Date.UTC(2026, 8, 9);
 const CONTROL_SECRET = process.env.PICKEM_CONTROL_SECRET || process.env.CONFIDENCE_CONTROL_SECRET || '';
 const REFRESH_MS = 10 * 60 * 1000;
 const WEATHER_CACHE_MS = 30 * 60 * 1000;
+let refreshTask;
 const ODDS_CACHE_MS = 10 * 60 * 1000;
 
 const clients = new Set();
@@ -59,7 +62,7 @@ function readBody(req) {
   });
 }
 async function fetchJson(url) {
-  const r = await fetch(url, { headers: { 'User-Agent':'Mozilla/5.0 (Purple Reign Pickem/1.0)', 'Accept':'application/json' } });
+  const r = await fetch(url, { headers: { 'User-Agent':'Mozilla/5.0 (Purple Reign Pickem/1.0)', 'Accept':'application/json' }, signal:AbortSignal.timeout(5000) });
   const text = await r.text();
   if (!r.ok) throw new Error(`HTTP ${r.status}: ${text.slice(0,180)}`);
   return JSON.parse(text);
@@ -166,7 +169,7 @@ async function fetchSpread(game) {
 }
 async function ensureSpread(index = state.selectedIndex) {
   const game = state.games[index];
-  if (!game || (game.spread?.text && game.spread.text !== 'Line pending')) return;
+  if (!game || game.source === 'nflverse' || (game.spread?.text && game.spread.text !== 'Line pending')) return;
   const spread = await fetchSpread(game);
   if (spread && JSON.stringify(spread) !== JSON.stringify(game.spread)) {
     game.spread = spread;
@@ -225,24 +228,72 @@ function buildGame(event = {}) {
     weatherSource: indoor ? 'venue' : (espnWeather ? 'ESPN' : ''),
   };
 }
-async function fetchSlate() {
-  const rw = regularWeek();
-  let data;
-  let seasonType = 2;
-  let week = Math.max(1, Math.min(18, rw));
-  if (rw >= 1 && rw <= 18) {
-    data = await fetchJson(`${ESPN}?limit=100&dates=${SEASON}&seasontype=2&week=${week}`);
-  } else {
-    data = await fetchJson(`${ESPN}?limit=100`);
-    seasonType = Number(data.season?.type || 3);
-    week = Number(data.week?.number || 1);
+const TEAM_NAMES = {
+  ARI:'Arizona Cardinals', ATL:'Atlanta Falcons', BAL:'Baltimore Ravens', BUF:'Buffalo Bills',
+  CAR:'Carolina Panthers', CHI:'Chicago Bears', CIN:'Cincinnati Bengals', CLE:'Cleveland Browns',
+  DAL:'Dallas Cowboys', DEN:'Denver Broncos', DET:'Detroit Lions', GB:'Green Bay Packers',
+  HOU:'Houston Texans', IND:'Indianapolis Colts', JAX:'Jacksonville Jaguars', KC:'Kansas City Chiefs',
+  LV:'Las Vegas Raiders', LAC:'Los Angeles Chargers', LAR:'Los Angeles Rams', MIA:'Miami Dolphins',
+  MIN:'Minnesota Vikings', NE:'New England Patriots', NO:'New Orleans Saints', NYG:'New York Giants',
+  NYJ:'New York Jets', PHI:'Philadelphia Eagles', PIT:'Pittsburgh Steelers', SEA:'Seattle Seahawks',
+  SF:'San Francisco 49ers', TB:'Tampa Bay Buccaneers', TEN:'Tennessee Titans', WSH:'Washington Commanders'
+};
+function scheduleGame(row, results) {
+  const final = Number.isInteger(row.awayScore) && Number.isInteger(row.homeScore);
+  const team = (abbr, side) => {
+    const record = results[abbr];
+    const fullName = TEAM_NAMES[abbr] || abbr;
+    return {abbr, fullName, name:fullName.split(' ').at(-1),
+      logo:teamLogo(abbr),
+      record:record ? record.slice(0, record[2] ? 3 : 2).join('-') : '',
+      score:final ? row[side+'Score'] : '', homeAway:side};
+  };
+  const indoor = ['dome','closed'].includes(row.roof);
+  const measured = [Number.isFinite(row.temp) ? row.temp+'°' : '',
+                    Number.isFinite(row.wind) ? row.wind+' mph wind' : ''].filter(Boolean).join(' · ');
+  const kickoff = kickoffParts(row.date);
+  if (row.kickoffTbd) kickoff.time = 'TBD';
+  return {id:row.id, date:row.date, kickoff, phase:final ? 'post' : 'pre', statusText:final ? 'FINAL' : '',
+    away:team(row.away,'away'), home:team(row.home,'home'), network:'', venue:row.venue || '',
+    city:'', indoor, noLocalForecast:row.neutral || row.kickoffTbd,
+    spread:{text:Number.isFinite(row.spreadLine) ?
+      (row.spreadLine === 0 ? 'PK' : (row.spreadLine > 0 ? row.home : row.away)+' -'+Math.abs(row.spreadLine)) :
+      'Line pending', overUnder:row.totalLine ?? null, provider:Number.isFinite(row.spreadLine) ? 'nflverse' : ''},
+    weather:indoor ? 'Indoors' : (measured || (final ? 'Weather unavailable' : 'Forecast pending')),
+    weatherSource:indoor ? 'venue' : (measured ? 'nflverse' : ''), source:'nflverse'};
+}
+function buildRegularSlate(allGames, week) {
+  const rows = allGames[week] || [];
+  const results = {};
+  for (const [w, games] of Object.entries(allGames)) {
+    if (Number(w) >= week) continue;
+    for (const g of games) {
+      if (!Number.isInteger(g.awayScore) || !Number.isInteger(g.homeScore)) continue;
+      const away = (results[g.away] ||= [0,0,0]);
+      const home = (results[g.home] ||= [0,0,0]);
+      if (g.awayScore === g.homeScore) { away[2]++; home[2]++; }
+      else if (g.awayScore > g.homeScore) { away[0]++; home[1]++; }
+      else { away[1]++; home[0]++; }
+    }
   }
-  const events = Array.isArray(data.events) ? data.events : [];
-  if (!events.length) throw new Error('No NFL games found for the active week');
-  let weekLabel = seasonType === 2 ? `Week ${week}` : `Playoffs · Week ${week}`;
-  const games = events.map(buildGame).filter(g => g.away.abbr && g.home.abbr).sort((a,b) => new Date(a.date) - new Date(b.date));
-  if (!games.length) throw new Error('NFL slate could not be parsed');
-  return { seasonType, week, weekLabel, games };
+  return rows.map(row => scheduleGame(row, results));
+}
+async function fetchSlate(force) {
+  const week = regularWeek();
+  if (week >= 1 && week <= 18) {
+    const {games:seasonGames, error} = await getSchedule(force);
+    const games = buildRegularSlate(seasonGames, week);
+    if (!games.length) throw new Error('NFL schedule temporarily unavailable. Try refreshing in a moment.');
+    return {seasonType:2, week, weekLabel:`Week ${week}`, games,
+      warning:error ? 'Schedule delayed. Showing the last available games.' : ''};
+  }
+  const data = await fetchJson(`${ESPN}?limit=100`);
+  const seasonType = Number(data.season?.type || 3);
+  const outWeek = Number(data.week?.number || 1);
+  const games = (Array.isArray(data.events) ? data.events : []).map(buildGame)
+    .filter(g => g.away.abbr && g.home.abbr).sort((a,b) => new Date(a.date) - new Date(b.date));
+  if (!games.length) throw new Error('No NFL games found for the active week');
+  return {seasonType, week:outWeek, weekLabel:seasonType === 2 ? `Week ${outWeek}` : `Playoffs · Week ${outWeek}`, games};
 }
 async function fetchWeather(game) {
   if (!game || game.indoor) return game?.weather || 'Indoors';
@@ -251,7 +302,7 @@ async function fetchWeather(game) {
   const coord = STADIUMS[game.home.abbr];
   if (!coord || !game.date) return game.weather || 'Forecast pending';
   const kickoff = new Date(game.date).getTime();
-  if (!Number.isFinite(kickoff) || kickoff - Date.now() > 16 * 86400000) return 'Forecast pending';
+  if (!Number.isFinite(kickoff) || kickoff < Date.now() - 6 * 3600000 || kickoff - Date.now() > 16 * 86400000) return 'Forecast pending';
   try {
     const [lat, lon] = coord;
     const q = new URLSearchParams({
@@ -285,7 +336,7 @@ async function fetchWeather(game) {
 }
 async function ensureWeather(index = state.selectedIndex) {
   const game = state.games[index];
-  if (!game || game.indoor || game.weatherSource === 'ESPN') return;
+  if (!game || game.indoor || game.noLocalForecast || game.phase !== 'pre' || game.weatherSource === 'ESPN' || game.weatherSource === 'nflverse') return;
   const text = await fetchWeather(game);
   if (text && game.weather !== text) {
     game.weather = text;
@@ -300,29 +351,43 @@ async function warmDetails() {
   }
 }
 async function refreshSlate(force = false) {
-  if (state.refreshing) return;
+  if (refreshTask) return refreshTask;
   if (!force && state.updatedAt && Date.now() - new Date(state.updatedAt).getTime() < REFRESH_MS) return;
   state.refreshing = true;
-  try {
-    const oldId = state.games[state.selectedIndex]?.id || '';
-    const next = await fetchSlate();
-    state.seasonType = next.seasonType;
-    state.week = next.week;
-    state.weekLabel = next.weekLabel;
-    state.games = next.games;
-    const same = oldId ? state.games.findIndex(g => g.id === oldId) : -1;
-    state.selectedIndex = same >= 0 ? same : 0;
-    state.updatedAt = new Date().toISOString();
-    state.lastError = '';
-    await Promise.all([ensureWeather(state.selectedIndex), ensureSpread(state.selectedIndex)]);
-    broadcast();
-    warmDetails().catch(()=>{});
-  } catch (e) {
-    state.lastError = e.message || 'Unable to refresh NFL slate';
-    broadcast();
-  } finally {
-    state.refreshing = false;
-  }
+  refreshTask = (async () => {
+    try {
+      const next = await fetchSlate(force);
+      const oldId = state.games[state.selectedIndex]?.id || '';
+      const old = new Map(state.games.map(g => [g.id,g]));
+      state.seasonType = next.seasonType;
+      state.week = next.week;
+      state.weekLabel = next.weekLabel;
+      state.games = next.games;
+      for (const g of state.games) {
+        const prior = old.get(g.id);
+        if (g.phase === 'pre' && g.date === prior?.date && prior?.weatherSource === 'forecast' && !g.weatherSource) {
+          g.weather = prior.weather;
+          g.weatherSource = 'forecast';
+        }
+      }
+      const same = oldId ? state.games.findIndex(g => g.id === oldId) : -1;
+      state.selectedIndex = same >= 0 ? same : 0;
+      state.updatedAt = new Date().toISOString();
+      state.lastError = next.warning || '';
+      enrichSelected();
+      warmDetails().catch(()=>{});
+    } catch {
+      state.lastError = state.games.length ? 'NFL schedule delayed. Showing the last available games.' :
+        'NFL schedule temporarily unavailable. Try Refresh This Week.';
+    } finally {
+      state.refreshing = false;
+      broadcast();
+    }
+  })();
+  try { await refreshTask; } finally { refreshTask = undefined; }
+}
+function enrichSelected() {
+  Promise.all([ensureWeather(state.selectedIndex),ensureSpread(state.selectedIndex)]).catch(()=>{});
 }
 function liteGame(g, i) {
   return { id:g.id, index:i, away:g.away.abbr, home:g.home.abbr, kickoff:g.kickoff, date:g.date, spread:g.spread?.text || 'Line pending', weather:g.weather || 'Forecast pending', network:g.network || '' };
@@ -348,11 +413,12 @@ function broadcast() {
 }
 async function selectIndex(index) {
   if (!state.games.length) await refreshSlate(true);
-  if (!state.games.length) return;
+  if (!state.games.length) throw new Error(state.lastError || 'NFL games are not available yet.');
   const n = state.games.length;
-  state.selectedIndex = ((Number(index) % n) + n) % n;
-  await Promise.all([ensureWeather(state.selectedIndex), ensureSpread(state.selectedIndex)]);
+  if (!Number.isInteger(index)) throw new Error('Choose a valid game.');
+  state.selectedIndex = ((index % n) + n) % n;
   broadcast();
+  enrichSelected();
 }
 async function action(body = {}) {
   const a = body.action;
@@ -360,8 +426,8 @@ async function action(body = {}) {
   if (a === 'prev') { await selectIndex(state.selectedIndex - 1); return; }
   if (a === 'first') { await selectIndex(0); return; }
   if (a === 'last') { await selectIndex(state.games.length - 1); return; }
-  if (a === 'setIndex') { await selectIndex(Number(body.index || 0)); return; }
-  if (a === 'refresh') { state.updatedAt=''; await refreshSlate(true); return; }
+  if (a === 'setIndex') { await selectIndex(Number(body.index ?? 0)); return; }
+  if (a === 'refresh') { await refreshSlate(true); if (!state.games.length) throw new Error(state.lastError); return; }
   throw new Error('Unknown Pick’em control action');
 }
 async function handle(req, res, url) {
@@ -391,4 +457,4 @@ async function handle(req, res, url) {
 refreshSlate(true).catch(()=>{});
 setInterval(()=>refreshSlate(true).catch(()=>{}), REFRESH_MS).unref?.();
 
-module.exports = { handle };
+module.exports = { handle, buildRegularSlate };

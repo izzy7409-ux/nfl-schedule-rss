@@ -8,6 +8,10 @@ const RETRY_MS = 30 * 1000;
 const teamAliases = { LA: 'LAR', WAS: 'WSH' };
 const easternOffset = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', timeZoneName:'longOffset'});
 const TEAM_CODE = /^[A-Z]{2,3}$/;
+const shared = new Map();
+function scheduleNumber(value) {
+  return /^-?\d+(?:\.\d+)?$/.test(value) ? Number(value) : null;
+}
 
 function csvRows(text) {
   const rows = [];
@@ -39,9 +43,9 @@ function toUtc(day, time) {
 }
 function parseSchedule(csv, season) {
   const [header = [], ...rows] = csvRows(csv);
-  const names = ['season','game_type','week','espn','gameday','gametime','away_team','home_team','away_score','home_score'];
+  const names = ['season','game_type','week','espn','gameday','gametime','away_team','home_team','away_score','home_score','stadium','roof','location','spread_line','total_line','temp','wind'];
   const pos = Object.fromEntries(names.map(n => [n,header.indexOf(n)]));
-  if (Object.values(pos).includes(-1)) throw new Error('NFL schedule is missing required columns');
+  if (names.slice(0,10).some(n => pos[n] === -1)) throw new Error('NFL schedule is missing required columns');
   const games = {};
   const ids = new Set();
   for (const row of rows) {
@@ -58,7 +62,10 @@ function parseSchedule(csv, season) {
     const final = /^\d+$/.test(sa) && /^\d+$/.test(sh);
     ids.add(id);
     (games[week] ||= []).push({id, ...toUtc(get('gameday'), get('gametime')), away, home,
-      awayScore: final ? Number(sa) : null, homeScore: final ? Number(sh) : null});
+      awayScore: final ? Number(sa) : null, homeScore: final ? Number(sh) : null,
+      venue:get('stadium'), roof:get('roof'), neutral:get('location') === 'Neutral',
+      spreadLine:scheduleNumber(get('spread_line')), totalLine:scheduleNumber(get('total_line')),
+      temp:scheduleNumber(get('temp')), wind:scheduleNumber(get('wind'))});
   }
   if (ids.size !== 272 || Object.keys(games).length !== 18) throw new Error('NFL schedule is incomplete');
   for (const slate of Object.values(games)) slate.sort((a,b) => a.date.localeCompare(b.date));
@@ -111,4 +118,10 @@ function scheduleCache({season, dataDir, fetchImpl = globalThis.fetch, now = Dat
   };
 }
 
-module.exports = {parseSchedule, scheduleCache};
+function sharedSchedule(season, dataDir) {
+  const key = path.resolve(dataDir, 'prp-nfl-schedule-' + season + '.json');
+  if (!shared.has(key)) shared.set(key, scheduleCache({season, dataDir}));
+  return shared.get(key);
+}
+
+module.exports = {parseSchedule, scheduleCache, sharedSchedule};
