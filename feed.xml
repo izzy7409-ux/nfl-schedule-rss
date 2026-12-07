@@ -5,7 +5,7 @@
     <link>https://www.nfl.com/schedules/</link>
     <description>Automatic NFL schedule, live scores and final results for EVMux.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 06 Dec 2026 21:29:01 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 02:50:24 +0000</lastBuildDate>
     <ttl>5</ttl>
     <item>
       <title>FINAL | Kansas City Chiefs 17 - Los Angeles Rams 10</title>
@@ -56,33 +56,33 @@
       <guid isPermaLink="false">espn-nfl-401873101</guid>
     </item>
     <item>
-      <title>LIVE | Miami Dolphins 3 - Denver Broncos 3 | 3:33 - 1st | Fox</title>
-      <description>Miami Dolphins 3, Denver Broncos 3. 3:33 - 1st.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873103</link>
+      <title>FINAL | Miami Dolphins 10 - Denver Broncos 41</title>
+      <description>Final: Miami Dolphins 10, Denver Broncos 41.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873103/dolphins-broncos</link>
       <guid isPermaLink="false">espn-nfl-401873103</guid>
     </item>
     <item>
-      <title>LIVE | Philadelphia Eagles 7 - Arizona Cardinals 7 | 4:52 - 1st | Fox</title>
-      <description>Philadelphia Eagles 7, Arizona Cardinals 7. 4:52 - 1st.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873104</link>
+      <title>FINAL | Philadelphia Eagles 38 - Arizona Cardinals 39</title>
+      <description>Final: Philadelphia Eagles 38, Arizona Cardinals 39.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873104/eagles-cardinals</link>
       <guid isPermaLink="false">espn-nfl-401873104</guid>
     </item>
     <item>
-      <title>LIVE | Carolina Panthers 0 - Minnesota Vikings 0 | 13:52 - 1st | CBS</title>
-      <description>Carolina Panthers 0, Minnesota Vikings 0. 13:52 - 1st.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873106</link>
+      <title>FINAL | Carolina Panthers 17 - Minnesota Vikings 30</title>
+      <description>Final: Carolina Panthers 17, Minnesota Vikings 30.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873106/panthers-vikings</link>
       <guid isPermaLink="false">espn-nfl-401873106</guid>
     </item>
     <item>
-      <title>LIVE | Buffalo Bills 0 - New England Patriots 0 | 14:01 - 1st | CBS</title>
-      <description>Buffalo Bills 0, New England Patriots 0. 14:01 - 1st.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873105</link>
+      <title>FINAL | Buffalo Bills 24 - New England Patriots 26</title>
+      <description>Final: Buffalo Bills 24, New England Patriots 26.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873105/bills-patriots</link>
       <guid isPermaLink="false">espn-nfl-401873105</guid>
     </item>
     <item>
-      <title>SUN DEC 6 | Houston Texans at Pittsburgh Steelers | 8:20 PM ET | NBC</title>
-      <description>Houston Texans at Pittsburgh Steelers. Kickoff 8:20 PM ET. TV: NBC.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873107/texans-steelers</link>
+      <title>LIVE | Houston Texans 3 - Pittsburgh Steelers 7 | HALFTIME | NBC</title>
+      <description>Houston Texans 3, Pittsburgh Steelers 7. HALFTIME.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873107</link>
       <guid isPermaLink="false">espn-nfl-401873107</guid>
     </item>
     <item>
