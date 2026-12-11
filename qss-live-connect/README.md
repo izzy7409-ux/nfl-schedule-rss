@@ -51,3 +51,7 @@ Studio Subscriber Sync extension: install the downloadable qss-studio-sync.zip u
 PRP accent, goal target, and visibility toggles for supporters/goal/ticker are separate durable settings under `/data/prp-overlay`. The combined remote's PRP tab controls these settings at `/api/prp-control`, protected by the same private remote session. Count adjustments and supporter edits apply to the shared channel feed. Preview Super Chat, Membership, and Gift Bundle links affect only the preview browser and never write live events.
 
 The Ravens service's existing `/lower-third` page embeds the new `/prp-overlay` so existing EVMux sources keep their URL. The original PRP APIs and rundown remain available to existing controllers.
+
+## QSS Happy Hour
+
+The QSS remote has a Happy Hour section for the small animated bar above the lower third on the right. The feature starts off; enabling it shows the counter and counts new qualifying events from the existing Streamlabs connection. Off hides the counter and pauses counting without clearing it. Reset episode starts a fresh count, and +1/Undo let the host correct it manually. A single Super Chat of at least $9.99 USD, direct tip of at least $10 USD, or batch gift of at least two memberships adds one. The two dollar thresholds are editable. Individual gift recipients, regular subscribers, ordinary memberships, repeat alerts, and Super Stickers do not increment it. Neither the PRP overlay nor the supporter ticker changes.

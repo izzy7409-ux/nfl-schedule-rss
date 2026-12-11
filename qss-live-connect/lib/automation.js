@@ -22,7 +22,7 @@ function startAutomation({ connect, interval = setInterval, cancel = clearInterv
       socket.on('disconnect', () => connection('disconnected'));
       socket.on('connect_error', () => connection('error'));
       socket.on('event', event => {
-        for (const item of items(event)) state.ingestEvent(item).then(async () => {
+        for (const item of items(event)) state.ingestEvent(item, { streamlabs: true }).then(async () => {
           const targets=[{id:item.channelId,photo:item.avatarUrl},{id:item.memberChannelId,photo:item.memberAvatarUrl}];
           const config=await state.readConfig();
           for(const target of targets){

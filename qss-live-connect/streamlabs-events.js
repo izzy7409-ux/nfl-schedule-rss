@@ -38,12 +38,13 @@
       const gift = scope === 'youtube_account' && (type === 'membershipgift' || memberType && Boolean(message.gifter));
       const name = text(gift && (message.gifter_display_name || message.gifter) || message.display_name || message.displayName || message.from_display_name || message.name || message.from, 40);
       if (!name) return;
-      let kind, label, value;
+      let kind, label, value, membershipGiftCount;
       if (scope === 'youtube_account' && type === 'follow') {
         kind = 'subscriber'; label = 'NEW SUB'; value = 'SUB';
       } else if (gift) {
         kind = 'membership'; label = 'GIFTED MEMBERS';
         const count = type === 'membershipgift' ? giftCount(message) : 1, price = membershipPrice(message);
+        membershipGiftCount = count;
         if (price) { value = price; if (count) label = 'GIFTED ×' + count; }
         else value = count ? count + (count === 1 ? ' GIFT' : ' GIFTS') : 'GIFTED';
       } else if (scope === 'youtube_account' && memberType) {
@@ -57,12 +58,15 @@
       } else return;
       const stamp = message.createdAt || message.publishedAt || message.created_at || '';
       const unique = message._id || (event.event_id ? event.event_id + ':' + index : [scope, type, message.id || name, stamp, value, index].join(':'));
-      const details = kind === 'superchat' ? { message: text(message.message || message.userComment || message.comment, 1000), tier: Number(message.tier || message.superChatDetails?.tier) || null, color: text(message.backgroundColor || message.background_color || message.color, 20), amount: Number(message.amountMicros ?? message.amount) / 1000000, currency: text(message.currency || 'USD', 3).toUpperCase() } : {};
+      const payment = { amount: Number(message.amountMicros ?? message.amount) / (kind === 'superchat' || message.amountMicros != null ? 1000000 : 1), currency: text(message.currency, 3).toUpperCase() };
+      const details = kind === 'superchat' ? { message: text(message.message || message.userComment || message.comment, 1000), tier: Number(message.tier || message.superChatDetails?.tier) || null, color: text(message.backgroundColor || message.background_color || message.color, 20), ...payment, currency: payment.currency || 'USD' } : kind === 'donation' ? payment : {};
       const profile = gift && type !== 'membershipgift' ? { profileImageUrl: message.gifter_profile_image_url || message.gifterProfileImageUrl, channelId: message.gifter_channel_id || message.gifterChannelId } : message;
       const avatarUrl = text(profile.profileImageUrl || profile.profile_image_url || profile.avatarUrl || profile.avatar || profile.picture || profile.authorDetails?.profileImageUrl, 1200);
       const channelId = text(profile.channelId || profile.channel_id || (/^UC[\w-]{22}$/.test(profile.id || '') ? profile.id : '') || (String(profile.channelUrl || '').match(/channel\/(UC[\w-]{22})/) || [])[1], 40);
-      const member = kind === 'membership' ? { memberName: text(message.display_name || message.displayName || message.name || name,40), memberAvatarUrl: text(message.profileImageUrl || message.profile_image_url || message.avatarUrl,1200), memberChannelId: text(message.channelId || message.channel_id || (/^UC[\w-]{22}$/.test(message.id||'')?message.id:''),40), giftBatch: type === 'membershipgift' } : {};
-      result.push({ ...member, avatarUrl, channelId, ...details, kind, label, name, value, eventId: text(unique, 220), createdAt: stamp || (clock ? clock() : Date.now()) });
+      const member = kind === 'membership' ? { memberName: text(message.display_name || message.displayName || message.name || name,40), memberAvatarUrl: text(message.profileImageUrl || message.profile_image_url || message.avatarUrl,1200), memberChannelId: text(message.channelId || message.channel_id || (/^UC[\w-]{22}$/.test(message.id||'')?message.id:''),40), giftBatch: type === 'membershipgift', giftCount: membershipGiftCount } : {};
+      const counterEligible = (kind === 'membership' || payment.currency === 'USD') && Boolean(message.id || message._id || event.event_id || stamp)
+        && ![event, message].some(x => x.isTest || x.isPreview || x.test === true || x.repeat || x.isReplay || x.replay === true);
+      result.push({ counterEligible, ...member, avatarUrl, channelId, ...details, kind, label, name, value, eventId: text(unique, 220), createdAt: stamp || (clock ? clock() : Date.now()) });
     });
     return result;
   }

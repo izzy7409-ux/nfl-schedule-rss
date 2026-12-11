@@ -50,6 +50,19 @@
 @media(max-width:1500px){.supporters{width:340px;bottom:25vh}.rail{grid-template-columns:260px 1fr 320px}.wordmark div{font-size:28px}.topic{font-size:44px}.nums{font-size:27px}}
 .goal-zone{perspective:1000px}.goal-flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s ease}.goal-flip.show-chat{transform:rotateX(180deg)}.goal-flip>.goal,.superchat{position:absolute;inset:0;backface-visibility:hidden}.superchat{transform:rotateX(180deg);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;background:var(--super-color,#1565c0);color:var(--super-ink,#fff);overflow:hidden}.super-meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:800;flex:none}.super-name{font-weight:800;font-size:19px;overflow-wrap:anywhere;margin:5px 0}.super-message{line-height:1.2;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;flex:1;min-height:0}@media(prefers-reduced-motion:reduce){.goal-flip{transition:none}}
 .superchat.member-card{background:linear-gradient(135deg,#2c1b43,#603b8d,#38234f);border:1px solid rgba(191,151,255,.38);color:#fff;justify-content:center}.member-card>.super-meta,.member-card>.super-name,.member-card>.super-message{display:none}.member-heading{font-size:clamp(20px,1.55vw,29px);font-weight:900;line-height:1.05;letter-spacing:.025em;margin-bottom:10px}.member-identity{display:flex;align-items:center;gap:10px;min-width:0}.member-identity .avatar{flex:none;width:38px;height:38px;background:rgba(255,255,255,.08);color:#eee0ff;border-color:#ba90f1}.member-name{font-size:19px;font-weight:800;overflow-wrap:anywhere;line-height:1.1}.member-detail{font-size:10px;letter-spacing:.08em;color:#dcc9f5;margin-top:4px}
+.happy-hour{position:absolute;right:2vw;bottom:calc(7.8vh + max(16.2vh,152px) + 9px);width:clamp(154px,13vw,224px);padding:9px 12px 8px;border-radius:11px;pointer-events:none;border-right:2px solid var(--accent);overflow:hidden}
+.happy-hour[hidden]{display:none}
+.happy-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.happy-copy{display:grid;gap:3px;text-transform:uppercase;line-height:1}
+.happy-copy span:first-child{font-size:clamp(9px,.66vw,12px);color:#eee4fe;letter-spacing:.16em;font-weight:800}
+.happy-copy span:last-child{font-size:8px;color:var(--muted);letter-spacing:.2em}
+.happy-count{font-variant-numeric:tabular-nums;font-size:clamp(18px,1.32vw,25px);font-weight:900;line-height:1}
+.happy-meter{margin-top:6px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.happy-meter i{height:3px;overflow:hidden;border-radius:4px;background:#ffffff25}
+.happy-meter i:after{content:"";display:block;width:100%;height:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--accent),#ead8ff);transition:transform .42s cubic-bezier(.22,.8,.28,1)}
+.happy-meter .lit:after{transform:scaleX(1)}
+@media(max-width:530px){.happy-hour{right:2vw;width:143px}}
+@media(prefers-reduced-motion:reduce){.happy-meter i:after{transition:none}}
 </style>
 </head>
 <body>
@@ -60,6 +73,10 @@
   <div id="supportersMini" class="supporters-mini glass off" aria-hidden="true">
     <b class="supporters-mini-label">Recent Supporters</b><div class="supporters-mini-window"><div class="supporters-mini-track" id="supportersMiniTrack"></div></div>
   </div>
+  <section id="happyHour" class="happy-hour glass" hidden aria-label="Happy Hour shot counter">
+    <div class="happy-head"><div class="happy-copy"><span>Happy Hour</span><span>Shot count</span></div><strong id="happyShotCount" class="happy-count" aria-live="polite">0</strong></div>
+    <div id="happyMeter" class="happy-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  </section>
   <section class="rail glass">
     <div class="logo-zone">
       <div class="logo-wrap"><svg class="ravens-watermark" viewBox="90 205 1010 490" aria-hidden="true" focusable="false"><image href="/ravens-mark.png" width="1200" height="861"/></svg>
@@ -137,7 +154,23 @@ function updateSupporters(s){
  spotlight.update(s.supporters||[],s.supportersMode==='compact'&&s.showSupporters!==false);
  paintSupporters();
 }
+let lastHappy=null, happyPulse=null;
+function updateHappyHour(h){
+ const card=E('happyHour'), count=E('happyShotCount');
+ if(!card||!count)return;
+ const current={enabled:h?.enabled===true,count:Number(h?.count)||0,episode:h?.episode||''};
+ card.hidden=!current.enabled;
+ count.textContent=String(current.count);
+ const segments=current.count===0?0:(current.count-1)%5+1;
+ Array.from(E('happyMeter').children).forEach((segment,index)=>segment.classList.toggle('lit',index<segments));
+ if(lastHappy?.enabled&&current.enabled&&lastHappy.episode===current.episode&&current.count>lastHappy.count&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   happyPulse?.cancel();
+   happyPulse=card.animate?.([{boxShadow:'0 0 16px var(--accentSoft)',filter:'brightness(1.28)'},{boxShadow:'',filter:'brightness(1)'}],{duration:550,easing:'ease-out'});
+ }
+ lastHappy=current;
+}
 function render(s){
+ updateHappyHour(s.happyHour);
  if(preview){if(!previewStarted){previewStarted=true;const now=Date.now();superChats=[{eventId:'preview',kind:previewMember?'membership':'superchat',label:'NEW MEMBER',name:'QSS Preview',value:'$25.00',message:'Love the show. Keep bringing the Ravens coverage!',currency:'USD',amount:25,startsAt:now,endsAt:now+10000}];E('superChat').querySelector('.super-meta span').textContent='SUPER CHAT PREVIEW'}}else superChats=s.superChats||[];updateSuperChat();
  document.documentElement.style.setProperty('--accent',s.accent||'#a566ff');document.documentElement.style.setProperty('--accentSoft',rgba(s.accent||'#a566ff',.32));
  updateTopic(s.topicLabel||"TODAY'S TOPIC",s.topic||'');
