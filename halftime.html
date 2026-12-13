@@ -140,6 +140,7 @@ function renderScoring(items){
 }
 function leaguePhase(g){
   if(g.state==='in') return '<span class="league-phase live">Live</span>';
+  if(g.state==='unknown') return '<span class="league-phase">Feed delayed</span>';
   if(g.state==='post') return '<span class="league-phase">Final</span>';
   return '<span class="league-phase">Upcoming</span>';
 }
@@ -160,7 +161,7 @@ function renderLeague(immediate=false){
     box.innerHTML='<div class="league-top"><div>'+leaguePhase(g)+'</div><div class="league-network">'+(g.network||'')+'</div></div>'+ 
       '<div class="league-matchup">'+
         '<div class="league-team"><div class="league-logo"><img src="'+nflLogo(g.away)+'" alt="'+(g.away.abbr||'Away')+'"></div><div><div class="league-name">'+(g.away.abbr||g.away.short||g.away.name)+'</div><div class="league-record">'+(g.away.short||g.away.name||'')+'</div></div></div>'+ 
-        '<div class="league-scorebox"><div class="league-scorelabel">Score</div><div class="league-scorepair"><span>'+(g.away.score??0)+'</span><span class="sep">·</span><span>'+(g.home.score??0)+'</span></div></div>'+ 
+        '<div class="league-scorebox"><div class="league-scorelabel">Score</div><div class="league-scorepair"><span>'+(g.away.score??'–')+'</span><span class="sep">·</span><span>'+(g.home.score??'–')+'</span></div></div>'+
         '<div class="league-team right"><div><div class="league-name">'+(g.home.abbr||g.home.short||g.home.name)+'</div><div class="league-record">'+(g.home.short||g.home.name||'')+'</div></div><div class="league-logo"><img src="'+nflLogo(g.home)+'" alt="'+(g.home.abbr||'Home')+'"></div></div>'+ 
       '</div><div class="league-status">'+leagueStatus(g)+'</div>';
     el('dots').innerHTML=league.map((_,i)=>'<span class="dot '+(i===gameIndex?'on':'')+'"></span>').join('');
@@ -179,8 +180,8 @@ function renderRavens(r){
   el('oppAbbr').textContent=r.opponent.abbr||'OPP';
   el('ravName').textContent=r.ravens.short||r.ravens.name||'Baltimore Ravens';
   el('oppName').textContent=r.opponent.short||r.opponent.name||'Opponent';
-  el('ravScore').textContent=String(r.ravensScore??0);
-  el('oppScore').textContent=String(r.opponentScore??0);
+  el('ravScore').textContent=String(r.ravensScore??'–');
+  el('oppScore').textContent=String(r.opponentScore??'–');
   el('clock').textContent=clockText(r);
   el('ravPos').className=r.possession===r.ravens.abbr?'posdot on':'posdot';
   el('oppPos').className=r.possession===r.opponent.abbr?'posdot on':'posdot';
@@ -206,8 +207,9 @@ async function load(){
   if(gameIndex>=league.length)gameIndex=0;
   renderLeague(true);
 }
-load().catch(()=>{});
-setInterval(()=>load().catch(()=>{}),DATA_REFRESH);
+function showFeedError(){ el('mode').textContent='Game feed unavailable'; }
+load().catch(showFeedError);
+setInterval(()=>load().catch(showFeedError),DATA_REFRESH);
 setInterval(()=>{if(!league.length)return;gameIndex=(gameIndex+1)%league.length;renderLeague(false);},CAROUSEL_MS);
 </script>
 </body>

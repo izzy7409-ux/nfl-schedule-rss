@@ -211,6 +211,7 @@ function timeStamp(s){
 }
 function phaseTag(state){
   if(state==='in') return '<div class="phase live">Live</div>';
+  if(state==='unknown') return '<div class="phase pre">Feed delayed</div>';
   if(state==='post') return '<div class="phase final">Final</div>';
   return '<div class="phase pre">Pregame</div>';
 }
@@ -224,7 +225,7 @@ function recentRows(items, max=2){
 function render(d){
   el('updated').innerHTML = '<div class="time">Updated '+timeStamp(d.updatedAt)+'</div><div class="refresh">Auto refresh '+Math.round(REFRESH/1000)+'s</div>';
   el('phase').outerHTML = phaseTag(d.state).replace('class="phase', 'id="phase" class="phase');
-  el('bigClock').textContent = d.state==='in' ? ([d.period ? 'Q'+d.period : '', d.clock].filter(Boolean).join(' ') || 'LIVE') : (d.state==='post' ? 'FINAL' : 'UP NEXT');
+  el('bigClock').textContent = d.state==='in' ? ([d.period ? 'Q'+d.period : '', d.clock].filter(Boolean).join(' ') || 'LIVE') : (d.state==='post' ? 'FINAL' : d.state==='unknown' ? '–' : 'UP NEXT');
   el('subline').textContent = [d.weekLabel, d.stadium].filter(Boolean).join(' · ') || 'Ravens game tracker';
   el('statusText').textContent = d.statusText || 'Loading';
   el('ravLogo').src = d.ravens.logo || '';
@@ -233,8 +234,8 @@ function render(d){
   el('oppAbbr').textContent = d.opponent.abbr || 'OPP';
   el('ravName').textContent = d.ravens.short || d.ravens.name || 'Baltimore Ravens';
   el('oppName').textContent = d.opponent.short || d.opponent.name || 'Opponent';
-  el('ravScore').textContent = String(d.ravensScore ?? 0);
-  el('oppScore').textContent = String(d.opponentScore ?? 0);
+  el('ravScore').textContent = String(d.ravensScore ?? '–');
+  el('oppScore').textContent = String(d.opponentScore ?? '–');
   el('ravPos').className = d.possession===d.ravens.abbr ? 'pos on' : 'pos';
   el('oppPos').className = d.possession===d.opponent.abbr ? 'pos on' : 'pos';
   el('down').textContent = safe(d.downDistanceText);
@@ -266,8 +267,9 @@ async function load(){
   render(await res.json());
 }
 drawField();
-load().catch(()=>{});
-setInterval(()=>load().catch(()=>{}), REFRESH);
+function showFeedError(){ el('dataMode').textContent='Game feed unavailable · last update shown'; }
+load().catch(showFeedError);
+setInterval(()=>load().catch(showFeedError), REFRESH);
 </script>
 </body>
 </html>
