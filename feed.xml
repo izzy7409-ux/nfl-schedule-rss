@@ -5,7 +5,7 @@
     <link>https://www.nfl.com/schedules/</link>
     <description>Automatic NFL schedule, live scores and final results for EVMux.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 22:00:20 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 09:57:15 +0000</lastBuildDate>
     <ttl>5</ttl>
     <item>
       <title>FINAL | Minnesota Vikings 10 - New England Patriots 9</title>
@@ -68,26 +68,26 @@
       <guid isPermaLink="false">espn-nfl-401873116</guid>
     </item>
     <item>
-      <title>LIVE | Los Angeles Chargers 14 - Las Vegas Raiders 6 | 9:48 - 2nd | CBS</title>
-      <description>Los Angeles Chargers 14, Las Vegas Raiders 6. 9:48 - 2nd.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873118</link>
+      <title>FINAL | Los Angeles Chargers 41 - Las Vegas Raiders 18</title>
+      <description>Final: Los Angeles Chargers 41, Las Vegas Raiders 18.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873118/chargers-raiders</link>
       <guid isPermaLink="false">espn-nfl-401873118</guid>
     </item>
     <item>
-      <title>LIVE | Los Angeles Rams 3 - San Francisco 49ers 7 | 0:02 - 1st | Fox</title>
-      <description>Los Angeles Rams 3, San Francisco 49ers 7. 0:02 - 1st.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873120</link>
+      <title>FINAL | Los Angeles Rams 12 - San Francisco 49ers 27</title>
+      <description>Final: Los Angeles Rams 12, San Francisco 49ers 27.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873120/rams-49ers</link>
       <guid isPermaLink="false">espn-nfl-401873120</guid>
     </item>
     <item>
-      <title>LIVE | New York Giants 7 - Seattle Seahawks 7 | 0:15 - 1st | Fox</title>
-      <description>New York Giants 7, Seattle Seahawks 7. 0:15 - 1st.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873121</link>
+      <title>FINAL | New York Giants 10 - Seattle Seahawks 38</title>
+      <description>Final: New York Giants 10, Seattle Seahawks 38.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873121/giants-seahawks</link>
       <guid isPermaLink="false">espn-nfl-401873121</guid>
     </item>
     <item>
-      <title>SUN DEC 13 | Buffalo Bills at Green Bay Packers | 8:20 PM ET | NBC</title>
-      <description>Buffalo Bills at Green Bay Packers. Kickoff 8:20 PM ET. TV: NBC.</description>
+      <title>FINAL | Buffalo Bills 40 - Green Bay Packers 37</title>
+      <description>Final: Buffalo Bills 40, Green Bay Packers 37.</description>
       <link>https://www.espn.com/nfl/game/_/gameId/401873122/bills-packers</link>
       <guid isPermaLink="false">espn-nfl-401873122</guid>
     </item>
