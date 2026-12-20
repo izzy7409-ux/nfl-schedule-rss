@@ -5,7 +5,7 @@
     <link>https://www.nfl.com/schedules/</link>
     <description>Automatic NFL schedule, live scores and final results for EVMux.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 20 Dec 2026 15:57:45 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 19:55:21 +0000</lastBuildDate>
     <ttl>5</ttl>
     <item>
       <title>FINAL | San Francisco 49ers 31 - Los Angeles Chargers 21</title>
@@ -26,51 +26,51 @@
       <guid isPermaLink="false">espn-nfl-401873126</guid>
     </item>
     <item>
-      <title>SUN DEC 20 | Miami Dolphins at Green Bay Packers | 1:00 PM ET | Fox</title>
-      <description>Miami Dolphins at Green Bay Packers. Kickoff 1:00 PM ET. TV: Fox.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873133/dolphins-packers</link>
+      <title>LIVE | Miami Dolphins 7 - Green Bay Packers 14 | 8:57 - 3rd | Fox</title>
+      <description>Miami Dolphins 7, Green Bay Packers 14. 8:57 - 3rd.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873133</link>
       <guid isPermaLink="false">espn-nfl-401873133</guid>
     </item>
     <item>
-      <title>SUN DEC 20 | Indianapolis Colts at Tennessee Titans | 1:00 PM ET | CBS</title>
-      <description>Indianapolis Colts at Tennessee Titans. Kickoff 1:00 PM ET. TV: CBS.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873131/colts-titans</link>
+      <title>LIVE | Indianapolis Colts 7 - Tennessee Titans 20 | 11:31 - 3rd | CBS</title>
+      <description>Indianapolis Colts 7, Tennessee Titans 20. 11:31 - 3rd.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873131</link>
       <guid isPermaLink="false">espn-nfl-401873131</guid>
     </item>
     <item>
-      <title>SUN DEC 20 | Cleveland Browns at New York Giants | 1:00 PM ET | CBS</title>
-      <description>Cleveland Browns at New York Giants. Kickoff 1:00 PM ET. TV: CBS.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873130/browns-giants</link>
+      <title>LIVE | Cleveland Browns 10 - New York Giants 6 | 5:52 - 3rd | CBS</title>
+      <description>Cleveland Browns 10, New York Giants 6. 5:52 - 3rd.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873130</link>
       <guid isPermaLink="false">espn-nfl-401873130</guid>
     </item>
     <item>
-      <title>SUN DEC 20 | Baltimore Ravens at Pittsburgh Steelers | 1:00 PM ET | CBS</title>
-      <description>Baltimore Ravens at Pittsburgh Steelers. Kickoff 1:00 PM ET. TV: CBS.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873128/ravens-steelers</link>
+      <title>LIVE | Baltimore Ravens 7 - Pittsburgh Steelers 10 | 10:15 - 3rd | CBS</title>
+      <description>Baltimore Ravens 7, Pittsburgh Steelers 10. 10:15 - 3rd.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873128</link>
       <guid isPermaLink="false">espn-nfl-401873128</guid>
     </item>
     <item>
-      <title>SUN DEC 20 | New Orleans Saints at Tampa Bay Buccaneers | 1:00 PM ET | Fox</title>
-      <description>New Orleans Saints at Tampa Bay Buccaneers. Kickoff 1:00 PM ET. TV: Fox.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873134/saints-buccaneers</link>
+      <title>LIVE | New Orleans Saints 6 - Tampa Bay Buccaneers 10 | 7:45 - 3rd | Fox</title>
+      <description>New Orleans Saints 6, Tampa Bay Buccaneers 10. 7:45 - 3rd.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873134</link>
       <guid isPermaLink="false">espn-nfl-401873134</guid>
     </item>
     <item>
-      <title>SUN DEC 20 | Atlanta Falcons at Washington Commanders | 1:00 PM ET | Fox</title>
-      <description>Atlanta Falcons at Washington Commanders. Kickoff 1:00 PM ET. TV: Fox.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873127/falcons-commanders</link>
+      <title>LIVE | Atlanta Falcons 7 - Washington Commanders 7 | 5:46 - 3rd | Fox</title>
+      <description>Atlanta Falcons 7, Washington Commanders 7. 5:46 - 3rd.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873127</link>
       <guid isPermaLink="false">espn-nfl-401873127</guid>
     </item>
     <item>
-      <title>SUN DEC 20 | Cincinnati Bengals at Carolina Panthers | 1:00 PM ET | Fox</title>
-      <description>Cincinnati Bengals at Carolina Panthers. Kickoff 1:00 PM ET. TV: Fox.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873129/bengals-panthers</link>
+      <title>LIVE | Cincinnati Bengals 13 - Carolina Panthers 31 | HALFTIME | Fox</title>
+      <description>Cincinnati Bengals 13, Carolina Panthers 31. HALFTIME.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873129</link>
       <guid isPermaLink="false">espn-nfl-401873129</guid>
     </item>
     <item>
-      <title>SUN DEC 20 | Jacksonville Jaguars at Houston Texans | 1:00 PM ET | CBS</title>
-      <description>Jacksonville Jaguars at Houston Texans. Kickoff 1:00 PM ET. TV: CBS.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873132/jaguars-texans</link>
+      <title>LIVE | Jacksonville Jaguars 13 - Houston Texans 3 | HALFTIME | CBS</title>
+      <description>Jacksonville Jaguars 13, Houston Texans 3. HALFTIME.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873132</link>
       <guid isPermaLink="false">espn-nfl-401873132</guid>
     </item>
     <item>
