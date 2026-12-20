@@ -5,7 +5,7 @@
     <link>https://www.nfl.com/schedules/</link>
     <description>Automatic NFL schedule, live scores and final results for EVMux.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 20 Dec 2026 19:55:21 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 23:11:56 +0000</lastBuildDate>
     <ttl>5</ttl>
     <item>
       <title>FINAL | San Francisco 49ers 31 - Los Angeles Chargers 21</title>
@@ -26,69 +26,69 @@
       <guid isPermaLink="false">espn-nfl-401873126</guid>
     </item>
     <item>
-      <title>LIVE | Miami Dolphins 7 - Green Bay Packers 14 | 8:57 - 3rd | Fox</title>
-      <description>Miami Dolphins 7, Green Bay Packers 14. 8:57 - 3rd.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873133</link>
+      <title>FINAL | Miami Dolphins 7 - Green Bay Packers 28</title>
+      <description>Final: Miami Dolphins 7, Green Bay Packers 28.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873133/dolphins-packers</link>
       <guid isPermaLink="false">espn-nfl-401873133</guid>
     </item>
     <item>
-      <title>LIVE | Indianapolis Colts 7 - Tennessee Titans 20 | 11:31 - 3rd | CBS</title>
-      <description>Indianapolis Colts 7, Tennessee Titans 20. 11:31 - 3rd.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873131</link>
+      <title>FINAL | Indianapolis Colts 14 - Tennessee Titans 20</title>
+      <description>Final: Indianapolis Colts 14, Tennessee Titans 20.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873131/colts-titans</link>
       <guid isPermaLink="false">espn-nfl-401873131</guid>
     </item>
     <item>
-      <title>LIVE | Cleveland Browns 10 - New York Giants 6 | 5:52 - 3rd | CBS</title>
-      <description>Cleveland Browns 10, New York Giants 6. 5:52 - 3rd.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873130</link>
+      <title>FINAL | Cleveland Browns 13 - New York Giants 21</title>
+      <description>Final: Cleveland Browns 13, New York Giants 21.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873130/browns-giants</link>
       <guid isPermaLink="false">espn-nfl-401873130</guid>
     </item>
     <item>
-      <title>LIVE | Baltimore Ravens 7 - Pittsburgh Steelers 10 | 10:15 - 3rd | CBS</title>
-      <description>Baltimore Ravens 7, Pittsburgh Steelers 10. 10:15 - 3rd.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873128</link>
+      <title>FINAL/OT | Baltimore Ravens 13 - Pittsburgh Steelers 13</title>
+      <description>Final: Baltimore Ravens 13, Pittsburgh Steelers 13.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873128/ravens-steelers</link>
       <guid isPermaLink="false">espn-nfl-401873128</guid>
     </item>
     <item>
-      <title>LIVE | New Orleans Saints 6 - Tampa Bay Buccaneers 10 | 7:45 - 3rd | Fox</title>
-      <description>New Orleans Saints 6, Tampa Bay Buccaneers 10. 7:45 - 3rd.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873134</link>
+      <title>FINAL | New Orleans Saints 32 - Tampa Bay Buccaneers 20</title>
+      <description>Final: New Orleans Saints 32, Tampa Bay Buccaneers 20.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873134/saints-buccaneers</link>
       <guid isPermaLink="false">espn-nfl-401873134</guid>
     </item>
     <item>
-      <title>LIVE | Atlanta Falcons 7 - Washington Commanders 7 | 5:46 - 3rd | Fox</title>
-      <description>Atlanta Falcons 7, Washington Commanders 7. 5:46 - 3rd.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873127</link>
+      <title>FINAL | Atlanta Falcons 22 - Washington Commanders 21</title>
+      <description>Final: Atlanta Falcons 22, Washington Commanders 21.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873127/falcons-commanders</link>
       <guid isPermaLink="false">espn-nfl-401873127</guid>
     </item>
     <item>
-      <title>LIVE | Cincinnati Bengals 13 - Carolina Panthers 31 | HALFTIME | Fox</title>
-      <description>Cincinnati Bengals 13, Carolina Panthers 31. HALFTIME.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873129</link>
+      <title>FINAL | Cincinnati Bengals 20 - Carolina Panthers 45</title>
+      <description>Final: Cincinnati Bengals 20, Carolina Panthers 45.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873129/bengals-panthers</link>
       <guid isPermaLink="false">espn-nfl-401873129</guid>
     </item>
     <item>
-      <title>LIVE | Jacksonville Jaguars 13 - Houston Texans 3 | HALFTIME | CBS</title>
-      <description>Jacksonville Jaguars 13, Houston Texans 3. HALFTIME.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873132</link>
+      <title>FINAL | Jacksonville Jaguars 16 - Houston Texans 10</title>
+      <description>Final: Jacksonville Jaguars 16, Houston Texans 10.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873132/jaguars-texans</link>
       <guid isPermaLink="false">espn-nfl-401873132</guid>
     </item>
     <item>
-      <title>SUN DEC 20 | New York Jets at Arizona Cardinals | 4:05 PM ET | Fox</title>
-      <description>New York Jets at Arizona Cardinals. Kickoff 4:05 PM ET. TV: Fox.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873135/jets-cardinals</link>
+      <title>LIVE | New York Jets 20 - Arizona Cardinals 0 | 6:28 - 3rd | Fox</title>
+      <description>New York Jets 20, Arizona Cardinals 0. 6:28 - 3rd.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873135</link>
       <guid isPermaLink="false">espn-nfl-401873135</guid>
     </item>
     <item>
-      <title>SUN DEC 20 | Denver Broncos at Las Vegas Raiders | 4:25 PM ET | CBS</title>
-      <description>Denver Broncos at Las Vegas Raiders. Kickoff 4:25 PM ET. TV: CBS.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873137/broncos-raiders</link>
+      <title>LIVE | Denver Broncos 17 - Las Vegas Raiders 20 | 12:31 - 3rd | CBS</title>
+      <description>Denver Broncos 17, Las Vegas Raiders 20. 12:31 - 3rd.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873137</link>
       <guid isPermaLink="false">espn-nfl-401873137</guid>
     </item>
     <item>
-      <title>SUN DEC 20 | Dallas Cowboys at Los Angeles Rams | 4:25 PM ET | CBS</title>
-      <description>Dallas Cowboys at Los Angeles Rams. Kickoff 4:25 PM ET. TV: CBS.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873136/cowboys-rams</link>
+      <title>LIVE | Dallas Cowboys 13 - Los Angeles Rams 10 | 8:23 - 3rd | CBS</title>
+      <description>Dallas Cowboys 13, Los Angeles Rams 10. 8:23 - 3rd.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873136</link>
       <guid isPermaLink="false">espn-nfl-401873136</guid>
     </item>
     <item>
