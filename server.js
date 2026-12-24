@@ -1,7 +1,6 @@
 const http = require('http');
 
 const PORT = process.env.PORT || 3000;
-const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
 const SEASON = 2026;
 const WEEK1_START = Date.UTC(2026, 8, 9);
 
@@ -85,6 +84,7 @@ function gameText(event) {
   }
 
   const k = kickoff(event.date);
+  if (state === 'unknown') return {state,key:'awaiting-score',title:`SCORE UPDATE PENDING | ${away.name} at ${home.name}${netSuffix}`,description:'Current score is not available from the provider.'};
   return {
     state,
     key: `pregame-${event.date}`,
@@ -93,35 +93,122 @@ function gameText(event) {
   };
 }
 
-function buildFeed(events, week) {
-  const buildDate = new Date().toUTCString();
+function buildFeed(events, week, cachedAt = null) {
+  const buildDate = new Date(cachedAt || Date.now()).toUTCString();
   const items = [...events].sort((a,b) => new Date(a.date) - new Date(b.date)).map(event => {
     const text = gameText(event);
+    if (cachedAt && text.state !== 'post') text.title = `LAST UPDATE ${new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', hour:'numeric', minute:'2-digit'}).format(cachedAt)} ET | ${text.title}`;
     const link = event.links?.find(l => l.href)?.href || `https://www.espn.com/nfl/game/_/gameId/${event.id || ''}`;
     const eventId = event.id || 'unknown';
-    return `    <item>\n      <title>${esc(text.title)}</title>\n      <link>${esc(link)}</link>\n      <description>${esc(text.description)}</description>\n      <pubDate>${buildDate}</pubDate>\n      <guid isPermaLink="false">espn-nfl-${esc(eventId)}-${esc(text.key)}</guid>\n    </item>`;
+    return `    <item>\n      <title>${esc(text.title)}</title>\n      <link>${esc(link)}</link>\n      <description>${esc(text.description)}</description>\n      <pubDate>${buildDate}</pubDate>\n      <guid isPermaLink="false">nfl-${esc(eventId)}-${esc(text.key)}</guid>\n    </item>`;
   }).join('\n');
 
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>2026 NFL Week ${week} Live Schedule &amp; Scores</title>\n    <link>https://www.nfl.com/schedules/</link>\n    <description>Live NFL schedule, scores and final results for EVMux.</description>\n    <language>en-us</language>\n    <pubDate>${buildDate}</pubDate>\n    <lastBuildDate>${buildDate}</lastBuildDate>\n    <generator>Purple Reign NFL Live RSS</generator>\n    <ttl>1</ttl>\n${items}\n  </channel>\n</rss>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>2026 NFL Week ${week} Live Schedule &amp; Scores</title>\n    <link>https://www.nfl.com/schedules/</link>\n    <description>${cachedAt ? 'Score provider temporarily unavailable. Last successful update: '+new Date(cachedAt).toISOString() : 'Live NFL schedule, scores and final results for EVMux. Source: CBS Sports.'}</description>\n    <language>en-us</language>\n    <pubDate>${buildDate}</pubDate>\n    <lastBuildDate>${buildDate}</lastBuildDate>\n    <generator>Purple Reign NFL Live RSS</generator>\n    <ttl>1</ttl>\n${items}\n  </channel>\n</rss>\n`;
 }
 
-async function loadFeed() {
-  const week = currentWeek();
-  const url = `${ESPN}?limit=100&dates=${SEASON}&seasontype=2&week=${week}`;
-  const response = await fetch(url, {
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; PRP-NFL-RSS/1.0)',
-      'Accept': 'application/json'
+// CBS Sports is the primary live-score source. ESPN's old endpoint returns 403.
+// Cache successful snapshots briefly; use a clearly marked stale snapshot during temporary failures.
+const CBS = 'https://www.cbssports.com';
+const ID = /^NFL_(\d{8})_([A-Z]{2,3})@([A-Z]{2,3})$/;
+const TEAM_ALIASES = {JAC:'JAX', WSH:'WAS', LA:'LAR'};
+function canonicalTeam(abbr) { return TEAM_ALIASES[abbr] || abbr; }
+function readObject(s, start) {
+  let depth = 0, quoted = false, escaped = false;
+  for (let i = start; i < s.length; i++) {
+    const c = s[i];
+    if (quoted) {
+      if (escaped) escaped = false;
+      else if (c === '\\') escaped = true;
+      else if (c === '"') quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === '{' || c === '[') depth++;
+    else if (c === '}' || c === ']') {
+      if (--depth === 0) return JSON.parse(s.slice(start, i + 1));
     }
-  });
-  if (!response.ok) throw new Error(`Scoreboard HTTP ${response.status}`);
-  const data = await response.json();
-  if (!Array.isArray(data.events) || !data.events.length) throw new Error(`No games found for Week ${week}`);
-  return buildFeed(data.events, week);
+  }
+  throw new Error('Incomplete CBS scoreboard object');
+}
+function parseCbsWeek(html, week) {
+  let wire = '';
+  for (const m of html.matchAll(/<script>self\.__next_f\.push\((.*?)\)<\/script>/gs)) {
+    try { const part = JSON.parse(m[1]); if (part[0] === 1 && typeof part[1] === 'string') wire += part[1]; } catch {}
+  }
+  const games = new Map();
+  const firstDay = Math.floor(WEEK1_START / 86400000) + (week - 1) * 7;
+  for (const m of wire.matchAll(/\{"id":"\d+","abbrev":"NFL_/g)) {
+    try {
+      const g = readObject(wire, m.index), id = ID.exec(g.abbrev);
+      if (!id || g.away?.abbrev !== id[2] || g.home?.abbrev !== id[3] || !Number.isFinite(Date.parse(g.scheduledTime))) continue;
+      const day = etDayNumber(new Date(g.scheduledTime));
+      if (day < firstDay || day >= firstDay + 7) continue;
+      if (!g.away.location || !g.away.nickname || !g.home.location || !g.home.nickname) continue;
+      games.set(g.abbrev,g);
+    } catch {}
+  }
+  // A late-season week must contain the complete 16-game slate. Earlier bye weeks may contain fewer.
+  if (games.size < (week >= 15 ? 16 : 10) || games.size > 16) throw new Error('Incomplete CBS Week ' + week + ' scoreboard (' + games.size + ' games)');
+  const clubs = [...games.values()].flatMap(g => [canonicalTeam(g.away.abbrev),canonicalTeam(g.home.abbrev)]);
+  if (new Set(clubs).size !== clubs.length) throw new Error('CBS returned duplicate teams');
+  return [...games.values()];
+}
+function scoreOrNull(v) {
+  return v != null && /^\d+$/.test(String(v)) ? String(v) : null;
+}
+function cbsEvent(g) {
+  const s = g.status || {}, kind = String(s.kind || '').toLowerCase().replace(/[^a-z]/g,'');
+  const pre = ['scheduled','pregame','preview','notstarted','pre'].includes(kind);
+  const post = ['final','complete','completed','post','finalot','finalovertime','gameover'].includes(kind);
+  const live = ['inprogress','in','live','halftime','endofquarter','inplay','overtime','delayedinprogress'].includes(kind);
+  const period = Number(s.period?.number ?? s.period ?? s.quarter?.number ?? s.quarter ?? 0) || 0;
+  const clock = [s.timeRemaining,s.clock,s.displayClock].find(v => typeof v === 'string' && /^\d{1,2}:\d{2}$/.test(v)) || '';
+  const away = scoreOrNull(g.away.score), home = scoreOrNull(g.home.score);
+  const state = post && away !== null && home !== null ? 'post' :
+    live && away !== null && home !== null ? 'in' : pre && Date.now() < Date.parse(g.scheduledTime)+5*60000 ? 'pre' : 'unknown';
+  const detail = state === 'post' ? (s.overtime || s.overtimePeriods > 0 || kind.includes('ot') ? 'FINAL/OT' : 'FINAL') :
+    state === 'in' ? (/halftime/i.test(kind) || /halftime/i.test(s.label || '') ? 'HALFTIME' :
+    [period > 4 ? 'OT' : period ? 'Q'+period : 'LIVE', clock].filter(Boolean).join(' ')) : '';
+  const competitor = (club,side,score) => ({homeAway:side,team:{displayName:club.location+' '+club.nickname},score});
+  return {id:g.abbrev,date:g.scheduledTime,links:[{href:CBS+'/nfl/gametracker/'+g.abbrev+'/'}],
+    competitions:[{competitors:[competitor(g.away,'away',away),competitor(g.home,'home',home)],
+      broadcasts:g.broadcast?.name ? [{names:[g.broadcast.name]}] : [],
+      status:{type:{state,shortDetail:detail},period,displayClock:clock}}]};
+}
+const freshMs = 15000, retryMs = 15000, maxStaleMs = 30 * 60000;
+let snapshot, pending, triedAt = 0, lastError = '';
+async function loadFeed() {
+  const week = currentWeek(), now = Date.now();
+  if (snapshot?.week === week && now - snapshot.at < freshMs) return buildFeed(snapshot.events,week);
+  if (pending) return pending;
+  if (now - triedAt < retryMs && lastError) {
+    if (snapshot?.week === week && now-snapshot.at <= maxStaleMs) return buildFeed(snapshot.events,week,snapshot.at);
+    throw new Error(lastError);
+  }
+  triedAt = now;
+  pending = (async () => {
+    try {
+      const response = await fetch(CBS+'/nfl/scoreboard/'+SEASON+'/regular/'+week+'/', {
+        headers:{Accept:'text/html'},redirect:'error',signal:AbortSignal.timeout(8000)
+      });
+      if (!response.ok) throw new Error('CBS Sports HTTP '+response.status);
+      const html = await response.text();
+      if (html.length > 6000000) throw new Error('CBS scoreboard response too large');
+      const events = parseCbsWeek(html,week).map(cbsEvent);
+      snapshot = {week,events,at:Date.now()};
+      lastError = '';
+      return buildFeed(events,week);
+    } catch (err) {
+      lastError = err.message || 'Feed unavailable';
+      console.warn('NFL RSS source:',lastError);
+      if (snapshot?.week === week && Date.now()-snapshot.at <= maxStaleMs) return buildFeed(snapshot.events,week,snapshot.at);
+      throw err;
+    }
+  })();
+  try { return await pending; } finally { pending = null; }
 }
 
 const server = http.createServer(async (req, res) => {
-  if (req.url === '/' || req.url === '/health') {
+  const route = new URL(req.url,'http://localhost').pathname;
+  if (route === '/' || route === '/health') {
     res.writeHead(200, {
       'Content-Type':'text/plain; charset=utf-8',
       'Cache-Control':'no-store'
@@ -130,7 +217,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (req.url === '/feed.xml' || req.url === '/rss' || req.url === '/feed') {
+  if (route === '/feed.xml' || route === '/rss' || route === '/feed') {
     try {
       const xml = await loadFeed();
       res.writeHead(200, {
@@ -155,6 +242,8 @@ const server = http.createServer(async (req, res) => {
   res.end('Not found');
 });
 
-server.listen(PORT, '0.0.0.0', () => {
+if (require.main === module) server.listen(PORT, '0.0.0.0', () => {
   console.log(`NFL RSS service listening on port ${PORT}`);
 });
+
+module.exports = {parseCbsWeek,cbsEvent,buildFeed,gameText,currentWeek,server,loadFeed};
