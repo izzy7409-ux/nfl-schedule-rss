@@ -5,7 +5,7 @@
     <link>https://www.nfl.com/schedules/</link>
     <description>Automatic NFL schedule, live scores and final results for EVMux.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 17:58:32 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 22:04:22 +0000</lastBuildDate>
     <ttl>5</ttl>
     <item>
       <title>FINAL | Houston Texans 17 - Philadelphia Eagles 13</title>
@@ -44,51 +44,51 @@
       <guid isPermaLink="false">espn-nfl-401873147</guid>
     </item>
     <item>
-      <title>SUN DEC 27 | Tampa Bay Buccaneers at Atlanta Falcons | 1:00 PM ET | CBS</title>
-      <description>Tampa Bay Buccaneers at Atlanta Falcons. Kickoff 1:00 PM ET. TV: CBS.</description>
+      <title>FINAL | Tampa Bay Buccaneers 26 - Atlanta Falcons 9</title>
+      <description>Final: Tampa Bay Buccaneers 26, Atlanta Falcons 9.</description>
       <link>https://www.espn.com/nfl/game/_/gameId/401873146/buccaneers-falcons</link>
       <guid isPermaLink="false">espn-nfl-401873146</guid>
     </item>
     <item>
-      <title>SUN DEC 27 | Los Angeles Chargers at Miami Dolphins | 1:00 PM ET | Fox</title>
-      <description>Los Angeles Chargers at Miami Dolphins. Kickoff 1:00 PM ET. TV: Fox.</description>
+      <title>FINAL | Los Angeles Chargers 22 - Miami Dolphins 20</title>
+      <description>Final: Los Angeles Chargers 22, Miami Dolphins 20.</description>
       <link>https://www.espn.com/nfl/game/_/gameId/401873150/chargers-dolphins</link>
       <guid isPermaLink="false">espn-nfl-401873150</guid>
     </item>
     <item>
-      <title>SUN DEC 27 | Arizona Cardinals at New Orleans Saints | 1:00 PM ET | Fox</title>
-      <description>Arizona Cardinals at New Orleans Saints. Kickoff 1:00 PM ET. TV: Fox.</description>
+      <title>FINAL | Arizona Cardinals 16 - New Orleans Saints 41</title>
+      <description>Final: Arizona Cardinals 16, New Orleans Saints 41.</description>
       <link>https://www.espn.com/nfl/game/_/gameId/401873148/cardinals-saints</link>
       <guid isPermaLink="false">espn-nfl-401873148</guid>
     </item>
     <item>
-      <title>SUN DEC 27 | New England Patriots at New York Jets | 1:00 PM ET | CBS</title>
-      <description>New England Patriots at New York Jets. Kickoff 1:00 PM ET. TV: CBS.</description>
+      <title>FINAL | New England Patriots 0 - New York Jets 34</title>
+      <description>Final: New England Patriots 0, New York Jets 34.</description>
       <link>https://www.espn.com/nfl/game/_/gameId/401873151/patriots-jets</link>
       <guid isPermaLink="false">espn-nfl-401873151</guid>
     </item>
     <item>
-      <title>SUN DEC 27 | Carolina Panthers at Pittsburgh Steelers | 1:00 PM ET | Fox</title>
-      <description>Carolina Panthers at Pittsburgh Steelers. Kickoff 1:00 PM ET. TV: Fox.</description>
+      <title>FINAL | Carolina Panthers 16 - Pittsburgh Steelers 6</title>
+      <description>Final: Carolina Panthers 16, Pittsburgh Steelers 6.</description>
       <link>https://www.espn.com/nfl/game/_/gameId/401873144/panthers-steelers</link>
       <guid isPermaLink="false">espn-nfl-401873144</guid>
     </item>
     <item>
-      <title>SUN DEC 27 | Cleveland Browns at Baltimore Ravens | 1:00 PM ET | CBS</title>
-      <description>Cleveland Browns at Baltimore Ravens. Kickoff 1:00 PM ET. TV: CBS.</description>
+      <title>FINAL/OT | Cleveland Browns 20 - Baltimore Ravens 23</title>
+      <description>Final: Cleveland Browns 20, Baltimore Ravens 23.</description>
       <link>https://www.espn.com/nfl/game/_/gameId/401873149/browns-ravens</link>
       <guid isPermaLink="false">espn-nfl-401873149</guid>
     </item>
     <item>
-      <title>SUN DEC 27 | Tennessee Titans at Las Vegas Raiders | 4:05 PM ET | Fox</title>
-      <description>Tennessee Titans at Las Vegas Raiders. Kickoff 4:05 PM ET. TV: Fox.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873152/titans-raiders</link>
+      <title>LIVE | Tennessee Titans 0 - Las Vegas Raiders 10 | 5:54 - 2nd | Fox</title>
+      <description>Tennessee Titans 0, Las Vegas Raiders 10. 5:54 - 2nd.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873152</link>
       <guid isPermaLink="false">espn-nfl-401873152</guid>
     </item>
     <item>
-      <title>SUN DEC 27 | San Francisco 49ers at Kansas City Chiefs | 4:25 PM ET | CBS</title>
-      <description>San Francisco 49ers at Kansas City Chiefs. Kickoff 4:25 PM ET. TV: CBS.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873153/49ers-chiefs</link>
+      <title>LIVE | San Francisco 49ers 3 - Kansas City Chiefs 0 | 12:40 - 2nd | CBS</title>
+      <description>San Francisco 49ers 3, Kansas City Chiefs 0. 12:40 - 2nd.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873153</link>
       <guid isPermaLink="false">espn-nfl-401873153</guid>
     </item>
     <item>
