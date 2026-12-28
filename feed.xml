@@ -5,7 +5,7 @@
     <link>https://www.nfl.com/schedules/</link>
     <description>Automatic NFL schedule, live scores and final results for EVMux.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 22:04:22 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 02:04:55 +0000</lastBuildDate>
     <ttl>5</ttl>
     <item>
       <title>FINAL | Houston Texans 17 - Philadelphia Eagles 13</title>
@@ -80,21 +80,21 @@
       <guid isPermaLink="false">espn-nfl-401873149</guid>
     </item>
     <item>
-      <title>LIVE | Tennessee Titans 0 - Las Vegas Raiders 10 | 5:54 - 2nd | Fox</title>
-      <description>Tennessee Titans 0, Las Vegas Raiders 10. 5:54 - 2nd.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873152</link>
+      <title>FINAL | Tennessee Titans 10 - Las Vegas Raiders 16</title>
+      <description>Final: Tennessee Titans 10, Las Vegas Raiders 16.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873152/titans-raiders</link>
       <guid isPermaLink="false">espn-nfl-401873152</guid>
     </item>
     <item>
-      <title>LIVE | San Francisco 49ers 3 - Kansas City Chiefs 0 | 12:40 - 2nd | CBS</title>
-      <description>San Francisco 49ers 3, Kansas City Chiefs 0. 12:40 - 2nd.</description>
-      <link>https://www.espn.com/nfl/game?gameId=401873153</link>
+      <title>FINAL | San Francisco 49ers 9 - Kansas City Chiefs 20</title>
+      <description>Final: San Francisco 49ers 9, Kansas City Chiefs 20.</description>
+      <link>https://www.espn.com/nfl/game/_/gameId/401873153/49ers-chiefs</link>
       <guid isPermaLink="false">espn-nfl-401873153</guid>
     </item>
     <item>
-      <title>SUN DEC 27 | Jacksonville Jaguars at Dallas Cowboys | 8:20 PM ET | NBC</title>
-      <description>Jacksonville Jaguars at Dallas Cowboys. Kickoff 8:20 PM ET. TV: NBC.</description>
-      <link>https://www.espn.com/nfl/game/_/gameId/401873154/jaguars-cowboys</link>
+      <title>LIVE | Jacksonville Jaguars 14 - Dallas Cowboys 3 | 0:44 - 1st | NBC</title>
+      <description>Jacksonville Jaguars 14, Dallas Cowboys 3. 0:44 - 1st.</description>
+      <link>https://www.espn.com/nfl/game?gameId=401873154</link>
       <guid isPermaLink="false">espn-nfl-401873154</guid>
     </item>
     <item>
